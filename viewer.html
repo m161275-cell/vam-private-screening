@@ -73,6 +73,8 @@ button:disabled {
   margin-top: 18px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+  text-align: left;
+  font-size: 14px;
 }
 </style>
 </head>
@@ -244,11 +246,11 @@ async function verifyOTP() {
     );
 
 
-    // Read the complete server response.
+    // Read the complete response from Supabase.
 
     const responseText = await response.text();
 
-    let result = {};
+    let result;
 
     try {
 
@@ -257,19 +259,22 @@ async function verifyOTP() {
     } catch (parseError) {
 
       result = {
-        raw_response: responseText || "The server returned an empty response."
+        raw_response: responseText
       };
 
     }
 
 
-    // IMPORTANT: Display the full response when verification fails.
+    // Display the complete error, not just the error field.
 
     if (!response.ok) {
 
       message.textContent =
-        "HTTP " + response.status + ": " +
-        JSON.stringify(result, null, 2);
+        "HTTP STATUS: " + response.status +
+        "\n\nSERVER RESPONSE:\n" +
+        (responseText
+          ? JSON.stringify(result, null, 2)
+          : "The server returned an empty response.");
 
       return;
     }
@@ -325,14 +330,14 @@ async function verifyOTP() {
 
 
     message.textContent =
-      JSON.stringify(result, null, 2) ||
-      "Verification response was incomplete. Please contact the screening administrator.";
+      "Verification response was incomplete:\n\n" +
+      JSON.stringify(result, null, 2);
 
 
   } catch (error) {
 
     message.textContent =
-      "Connection error: " +
+      "CONNECTION ERROR:\n" +
       (error.message || "Unable to contact the verification server.");
 
   } finally {
