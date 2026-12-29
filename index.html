@@ -1,26 +1,244 @@
-In the large editor area below index.html, copy and paste this code:
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visual Art Movies – Private Screening</title>
-    <style>
-        body {
-            background: #111;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 60px 20px;
-        }
-        h1 { color: #e5b94b; }
-        p { color: #ccc; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visual Art Movies | Private Screening</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 30px 15px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 40px auto;
+      padding: 28px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+
+    h2, h3 { text-align: center; }
+
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 9px 0;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+
+    input { border: 1px solid #ccc; }
+
+    button {
+      background: #222;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover { background: #444; }
+
+    #adminPanel { display: none; }
+
+    #message {
+      margin-top: 18px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #777;
+    }
+  </style>
 </head>
+
 <body>
-    <h1>VISUAL ART MOVIES</h1>
-    <h2>Private Film Screening</h2>
-    <p>Welcome to our secure online screening platform.</p>
-    <p>Our screening service is being prepared.</p>
+
+<div class="container">
+
+  <h2>VISUAL ART MOVIES</h2>
+  <p class="subtitle">Private Film Screening System</p>
+
+  <div id="loginPanel">
+    <h3>Administrator Login</h3>
+
+    <input
+      type="email"
+      id="adminEmail"
+      placeholder="Administrator email"
+      autocomplete="username"
+    >
+
+    <input
+      type="password"
+      id="adminPassword"
+      placeholder="Password"
+      autocomplete="current-password"
+    >
+
+    <button onclick="login()">Sign In</button>
+  </div>
+
+  <div id="adminPanel">
+    <h3>Create Viewing Invitation</h3>
+
+    <input
+      type="text"
+      id="viewerName"
+      placeholder="Viewer's full name"
+    >
+
+    <input
+      type="email"
+      id="viewerEmail"
+      placeholder="Viewer's email address"
+    >
+
+    <button onclick="createInvitation()">Create Invitation</button>
+
+    <button onclick="logout()">Sign Out</button>
+  </div>
+
+  <p id="message"></p>
+
+</div>
+
+<script>
+  const SUPABASE_URL =
+    "https://madiqnczdlilzuocsbxu.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_kRtrJUzOnmGLXZaZwfi6Cw_Y3mlJ-JY";
+
+  const FUNCTION_URL =
+    SUPABASE_URL + "/functions/v1/create-invitation";
+
+  const client = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  async function login() {
+    const message = document.getElementById("message");
+
+    const email = document.getElementById("adminEmail").value.trim();
+    const password = document.getElementById("adminPassword").value;
+
+    if (!email || !password) {
+      message.textContent = "Please enter your email and password.";
+      return;
+    }
+
+    message.textContent = "Signing in...";
+
+    const { data, error } = await client.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      message.textContent = "Login failed: " + error.message;
+      return;
+    }
+
+    document.getElementById("loginPanel").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+
+    message.textContent = "Administrator login successful.";
+  }
+
+  async function createInvitation() {
+    const message = document.getElementById("message");
+
+    const name = document.getElementById("viewerName").value.trim();
+    const email = document.getElementById("viewerEmail").value.trim();
+
+    if (!name || !email) {
+      message.textContent = "Please enter the viewer's name and email.";
+      return;
+    }
+
+    message.textContent = "Creating invitation...";
+
+    const { data, error } = await client.auth.getSession();
+
+    if (error || !data.session) {
+      message.textContent = "Your login session has expired. Please sign in again.";
+      return;
+    }
+
+    try {
+      const response = await fetch(FUNCTION_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + data.session.access_token
+        },
+        body: JSON.stringify({
+          name: name,
+          email: email
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        message.textContent =
+          "Invitation failed: " + (result.error || "Unknown error");
+        return;
+      }
+
+      message.textContent =
+        "INVITATION CREATED SUCCESSFULLY\n\n" +
+        "Viewer: " + result.viewer.viewer_name + "\n" +
+        "Email: " + result.viewer.email + "\n" +
+        "Status: " + result.viewer.status +
+        "\n\nInvitation token is not displayed.";
+
+      document.getElementById("viewerName").value = "";
+      document.getElementById("viewerEmail").value = "";
+
+    } catch (error) {
+      message.textContent = "Connection error. Please try again.";
+    }
+  }
+
+  async function logout() {
+    await client.auth.signOut();
+
+    document.getElementById("loginPanel").style.display = "block";
+    document.getElementById("adminPanel").style.display = "none";
+
+    document.getElementById("adminPassword").value = "";
+
+    document.getElementById("message").textContent = "You have signed out.";
+  }
+
+  async function checkExistingSession() {
+    const { data } = await client.auth.getSession();
+
+    if (data.session) {
+      document.getElementById("loginPanel").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+      document.getElementById("message").textContent =
+        "Administrator session restored.";
+    }
+  }
+
+  checkExistingSession();
+</script>
+
 </body>
 </html>
