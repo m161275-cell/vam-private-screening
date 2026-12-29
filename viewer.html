@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Art Movies - Private Screening</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.container {
+  background: white;
+  width: 90%;
+  max-width: 430px;
+  padding: 30px;
+  border-radius: 10px;
+  box-sizing: border-box;
+  text-align: center;
+  box-shadow: 0 3px 15px rgba(0,0,0,.1);
+}
+h2 { margin-bottom: 8px; }
+p { color: #555; line-height: 1.5; }
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 15px 0;
+  box-sizing: border-box;
+  font-size: 22px;
+  text-align: center;
+  letter-spacing: 6px;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  background: #111;
+  color: white;
+  border: 0;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+button:disabled { opacity: .6; cursor: wait; }
+#message { margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h2>VISUAL ART MOVIES</h2>
+  <p>Private Film Screening</p>
+  <hr>
+  <h3>Viewer Verification</h3>
+  <p>Enter the six-digit OTP provided with your invitation.</p>
+
+  <input
+    id="otp"
+    type="text"
+    inputmode="numeric"
+    maxlength="6"
+    placeholder="000000"
+    autocomplete="one-time-code"
+  >
+
+  <button id="verifyButton" onclick="verifyOTP()">
+    Verify OTP
+  </button>
+
+  <p id="message" role="status"></p>
+</div>
+
+<script>
+const SUPABASE_URL =
+  "https://madiqnczdlilzuocsbxu.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_kRtrJUzOnmGLXZaZwfi6Cw_Y3mlJ-JY";
+
+const invitationToken =
+  new URLSearchParams(window.location.search).get("invite");
+
+async function verifyOTP() {
+  const otp = document.getElementById("otp").value.trim();
+  const message = document.getElementById("message");
+  const button = document.getElementById("verifyButton");
+
+  if (!invitationToken) {
+    message.textContent = "Invalid invitation link.";
+    return;
+  }
+
+  if (!/^\d{6}$/.test(otp)) {
+    message.textContent = "Please enter a valid six-digit OTP.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Verifying your access...";
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/verify-viewer-otp",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          invitation_token: invitationToken,
+          otp: otp
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      message.textContent = result.error || "Verification failed.";
+      return;
+    }
+
+    if (result.verified) {
+      message.textContent =
+        "OTP verified successfully. Welcome, " +
+        result.viewer_name + "!";
+
+      document.getElementById("otp").disabled = true;
+      button.style.display = "none";
+    }
+
+  } catch (error) {
+    message.textContent =
+      "Connection problem. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
