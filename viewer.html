@@ -72,8 +72,8 @@ button:disabled {
 #message {
   margin-top: 18px;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
-
 </style>
 </head>
 
@@ -244,7 +244,7 @@ async function verifyOTP() {
     );
 
 
-    // Read the response safely, including non-JSON errors.
+    // Read the complete server response.
 
     const responseText = await response.text();
 
@@ -257,21 +257,19 @@ async function verifyOTP() {
     } catch (parseError) {
 
       result = {
-        error: responseText || "The server returned an empty response."
+        raw_response: responseText || "The server returned an empty response."
       };
 
     }
 
 
-    // Display the actual server error.
+    // IMPORTANT: Display the full response when verification fails.
 
     if (!response.ok) {
 
       message.textContent =
-        "Verification error (HTTP " +
-        response.status +
-        "): " +
-        (result.error || "Unknown server error.");
+        "HTTP " + response.status + ": " +
+        JSON.stringify(result, null, 2);
 
       return;
     }
@@ -327,7 +325,7 @@ async function verifyOTP() {
 
 
     message.textContent =
-      result.error ||
+      JSON.stringify(result, null, 2) ||
       "Verification response was incomplete. Please contact the screening administrator.";
 
 
