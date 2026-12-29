@@ -4,9 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Visual Art Movies - Private Screening</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #f4f4f4;
@@ -15,28 +20,39 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 20px;
 }
+
 .container {
   background: white;
-  width: 90%;
+  width: 100%;
   max-width: 430px;
   padding: 30px;
   border-radius: 10px;
-  box-sizing: border-box;
   text-align: center;
   box-shadow: 0 3px 15px rgba(0,0,0,.1);
 }
-h2 { margin-bottom: 8px; }
-p { color: #555; line-height: 1.5; }
+
+h2 {
+  margin-bottom: 8px;
+}
+
+p {
+  color: #555;
+  line-height: 1.5;
+}
+
 input {
   width: 100%;
   padding: 14px;
   margin: 15px 0;
-  box-sizing: border-box;
   font-size: 22px;
   text-align: center;
   letter-spacing: 6px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
 }
+
 button {
   width: 100%;
   padding: 14px;
@@ -47,23 +63,35 @@ button {
   font-size: 16px;
   cursor: pointer;
 }
+
 button:disabled {
   opacity: .6;
   cursor: wait;
 }
-#message { margin-top: 18px; }
+
+#message {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
   <h2>VISUAL ART MOVIES</h2>
+
   <p>Private Film Screening</p>
+
   <hr>
 
   <h3>Viewer Verification</h3>
-  <p>Enter the six-digit OTP provided with your invitation.</p>
+
+  <p>
+    Enter the six-digit OTP provided with your invitation.
+  </p>
 
   <input
     id="otp"
@@ -74,15 +102,20 @@ button:disabled {
     autocomplete="one-time-code"
   >
 
-  <button id="verifyButton" onclick="verifyOTP()">
+  <button
+    id="verifyButton"
+    type="button"
+    onclick="verifyOTP()"
+  >
     Verify OTP
   </button>
 
-  <p id="message" role="status"></p>
+  <p id="message" role="status" aria-live="polite"></p>
 
 </div>
 
 <script>
+
 const SUPABASE_URL =
   "https://madiqnczdlilzuocsbxu.supabase.co";
 
@@ -97,108 +130,225 @@ const SESSION_STORAGE_KEY =
     ? "vam_viewer_session_" + invitationToken
     : null;
 
-// Check whether this browser already has a verified session.
+
+// Check whether this browser already has a saved session.
+
 window.addEventListener("DOMContentLoaded", function () {
+
   const message = document.getElementById("message");
-
-  if (!invitationToken) {
-    message.textContent = "Invalid invitation link.";
-    document.getElementById("otp").disabled = true;
-    document.getElementById("verifyButton").disabled = true;
-    return;
-  }
-
-  try {
-    const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
-
-    if (savedSession) {
-      document.getElementById("otp").style.display = "none";
-      document.getElementById("verifyButton").style.display = "none";
-
-      message.textContent =
-        "Your access is already verified on this device. " +
-        "Your viewing session is saved.";
-    }
-  } catch (error) {
-    message.textContent =
-      "Browser storage is unavailable. Please enable browser storage.";
-  }
-});
-
-async function verifyOTP() {
-  const otp = document.getElementById("otp").value.trim();
-  const message = document.getElementById("message");
+  const otpInput = document.getElementById("otp");
   const button = document.getElementById("verifyButton");
 
   if (!invitationToken) {
-    message.textContent = "Invalid invitation link.";
+
+    message.textContent =
+      "Invalid invitation link. Please use the invitation link provided to you.";
+
+    otpInput.disabled = true;
+    button.disabled = true;
+
     return;
   }
-
-  if (!/^\d{6}$/.test(otp)) {
-    message.textContent = "Please enter a valid six-digit OTP.";
-    return;
-  }
-
-  button.disabled = true;
-  message.textContent = "Verifying your access...";
 
   try {
+
+    const savedSession =
+      localStorage.getItem(SESSION_STORAGE_KEY);
+
+    if (savedSession) {
+
+      otpInput.style.display = "none";
+      button.style.display = "none";
+
+      message.textContent =
+        "Your access has already been verified on this device. " +
+        "Your secure viewing session is saved.";
+
+    }
+
+  } catch (error) {
+
+    message.textContent =
+      "Browser storage is unavailable. Please enable local storage.";
+
+  }
+
+});
+
+
+// Verify the viewer's invitation and OTP.
+
+async function verifyOTP() {
+
+  const otp =
+    document.getElementById("otp").value.trim();
+
+  const message =
+    document.getElementById("message");
+
+  const button =
+    document.getElementById("verifyButton");
+
+  const otpInput =
+    document.getElementById("otp");
+
+
+  if (!invitationToken) {
+
+    message.textContent = "Invalid invitation link.";
+
+    return;
+  }
+
+
+  if (!/^\d{6}$/.test(otp)) {
+
+    message.textContent =
+      "Please enter a valid six-digit OTP.";
+
+    return;
+  }
+
+
+  button.disabled = true;
+
+  message.textContent =
+    "Verifying your access. Please wait...";
+
+
+  try {
+
     const response = await fetch(
+
       SUPABASE_URL + "/functions/v1/verify-viewer-otp",
+
       {
         method: "POST",
+
         headers: {
           "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY
+          "apikey": SUPABASE_KEY,
+          "Accept": "application/json"
         },
+
         body: JSON.stringify({
+
           invitation_token: invitationToken,
+
           otp: otp
+
         })
+
       }
+
     );
 
-    const result = await response.json();
+
+    // Read the response safely, including non-JSON errors.
+
+    const responseText = await response.text();
+
+    let result = {};
+
+    try {
+
+      result = JSON.parse(responseText);
+
+    } catch (parseError) {
+
+      result = {
+        error: responseText || "The server returned an empty response."
+      };
+
+    }
+
+
+    // Display the actual server error.
 
     if (!response.ok) {
-      message.textContent = result.error || "Verification failed.";
+
+      message.textContent =
+        "Verification error (HTTP " +
+        response.status +
+        "): " +
+        (result.error || "Unknown server error.");
+
       return;
     }
 
+
+    // Successful verification with a newly issued session.
+
     if (result.verified && result.viewer_session) {
 
-      // Save the secure session token in this browser.
-      localStorage.setItem(
-        SESSION_STORAGE_KEY,
-        result.viewer_session
-      );
+      try {
 
-      document.getElementById("otp").style.display = "none";
+        localStorage.setItem(
+          SESSION_STORAGE_KEY,
+          result.viewer_session
+        );
+
+      } catch (storageError) {
+
+        message.textContent =
+          "Verification succeeded, but the secure session " +
+          "could not be saved in this browser. Please enable browser storage.";
+
+        return;
+      }
+
+
+      otpInput.style.display = "none";
+
       button.style.display = "none";
+
 
       message.textContent =
         "OTP verified successfully. Welcome, " +
         result.viewer_name +
         "! Your secure viewing session has been saved.";
 
-    } else if (result.verified && result.session_already_exists) {
+      return;
 
-      message.textContent =
-        "This invitation has already been activated on another " +
-        "browser or device. Please return to the original device.";
-
-    } else {
-      message.textContent = "Verification response was incomplete.";
     }
 
-  } catch (error) {
+
+    // The server has a session, but this browser does not have its token.
+
+    if (result.verified && result.session_already_exists) {
+
+      message.textContent =
+        "This invitation already has a registered viewing session. " +
+        "Please use the original browser and device.";
+
+      return;
+
+    }
+
+
     message.textContent =
-      "Connection problem. Please try again.";
+      result.error ||
+      "Verification response was incomplete. Please contact the screening administrator.";
+
+
+  } catch (error) {
+
+    message.textContent =
+      "Connection error: " +
+      (error.message || "Unable to contact the verification server.");
+
   } finally {
-    button.disabled = false;
+
+    if (button.style.display !== "none") {
+
+      button.disabled = false;
+
+    }
+
   }
+
 }
+
 </script>
 
 </body>
