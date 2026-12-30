@@ -1,1 +1,320 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Art Movies - Private Screening Registration</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: #090909;
+  color: #fff;
+}
+
+/* FIXED HEADER */
+
+.header {
+  height: 260px;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px;
+  border-bottom: 1px solid #a88943;
+}
+
+.logo {
+  max-width: 190px;
+  max-height: 65px;
+  object-fit: contain;
+}
+
+.poster {
+  height: 165px;
+  max-width: 115px;
+  object-fit: contain;
+}
+
+/* SCROLLABLE CONTENT */
+
+.content {
+  height: calc(100vh - 260px);
+  overflow-y: auto;
+  padding: 25px 16px 45px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+
+h1, h2 {
+  color: #d6b66d;
+  text-align: center;
+}
+
+h1 {
+  font-size: 25px;
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 30px;
+}
+
+p {
+  line-height: 1.65;
+  color: #ddd;
+}
+
+.section {
+  background: #151515;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.bank-details {
+  line-height: 2;
+  color: #eee;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  margin-bottom: 7px;
+  font-weight: bold;
+  color: #e0c783;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 6px;
+  border: 1px solid #555;
+  background: #222;
+  color: white;
+  font-size: 15px;
+}
+
+input[type="file"] {
+  padding: 10px;
+}
+
+small {
+  color: #aaa;
+}
+
+button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 15px;
+  border: none;
+  border-radius: 6px;
+  background: #c6a45b;
+  color: #000;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e0c783;
+}
+
+.footer {
+  text-align: center;
+  color: #888;
+  font-size: 12px;
+  margin-top: 30px;
+}
+
+@media (max-width: 600px) {
+  .header {
+    height: 220px;
+  }
+
+  .logo {
+    max-height: 55px;
+  }
+
+  .poster {
+    height: 135px;
+  }
+
+  .content {
+    height: calc(100vh - 220px);
+    padding: 20px 14px 35px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- FIXED LOGO AND POSTER -->
+
+<header class="header">
+  <img src="vam-logo.png" class="logo" alt="Visual Art Movies">
+  <img src="movie-poster.png" class="poster" alt="Film Poster">
+</header>
+
+<!-- SCROLLABLE REGISTRATION CONTENT -->
+
+<main class="content">
+<div class="container">
+
+<h1>WELCOME TO VISUAL ART MOVIES</h1>
+
+<p>
+Thank you for your interest in watching our film through
+the Visual Art Movies private screening platform.
+</p>
+
+<p>
+We appreciate your support for independent Sri Lankan cinema.
+Please read the payment instructions and complete the
+registration form below.
+</p>
+
+<p>
+Once your payment has been verified, you will receive an
+email containing your private screening link and
+One-Time Password (OTP).
+</p>
+
+<div class="section">
+
+<h2>BANK PAYMENT DETAILS</h2>
+
+<p>Please make your payment using the following bank details:</p>
+
+<div class="bank-details">
+<strong>Bank Name:</strong> [To be provided]<br>
+<strong>Account Holder:</strong> [To be provided]<br>
+<strong>Account Number:</strong> [To be provided]<br>
+<strong>Branch:</strong> [To be provided]<br>
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>REGISTRATION INSTRUCTIONS</h2>
+
+<p>
+1. Complete the payment before submitting your application.
+</p>
+
+<p>
+2. Upload a clear image or PDF of your payment receipt.
+</p>
+
+<p>
+3. Ensure your email address is correct.
+</p>
+
+<p>
+4. Your screening invitation will be emailed after payment verification.
+</p>
+
+<p>
+5. Please check your inbox and spam folder.
+</p>
+
+</div>
+
+<div class="section">
+
+<h2>VIEWING REGISTRATION FORM</h2>
+
+<form id="registrationForm">
+
+<label for="fullName">Full Name *</label>
+<input
+  type="text"
+  id="fullName"
+  name="fullName"
+  placeholder="Enter your full name"
+  required
+>
+
+<label for="email">Email Address *</label>
+<input
+  type="email"
+  id="email"
+  name="email"
+  placeholder="Enter your email address"
+  required
+>
+
+<label for="country">Country (Optional)</label>
+<input
+  type="text"
+  id="country"
+  name="country"
+  placeholder="Enter your country"
+>
+
+<label for="whatsapp">WhatsApp Number (Optional)</label>
+<input
+  type="tel"
+  id="whatsapp"
+  name="whatsapp"
+  placeholder="Include country code"
+>
+
+<label for="paymentProof">Payment Proof *</label>
+<input
+  type="file"
+  id="paymentProof"
+  name="paymentProof"
+  accept=".jpg,.jpeg,.png,.pdf"
+  required
+>
+
+<small>
+Accepted formats: JPG, PNG and PDF.
+</small>
+
+<button type="submit">
+SUBMIT APPLICATION
+</button>
+
+</form>
+
+</div>
+
+<div class="footer">
+© Visual Art Movies. All Rights Reserved.
+</div>
+
+</div>
+</main>
+
+<script>
+document.getElementById("registrationForm")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  alert("The registration system is not connected yet. Please wait for the next update.");
+});
+</script>
+
+</body>
+</html>
+
