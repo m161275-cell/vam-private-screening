@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,8 +30,8 @@ body {
   box-shadow: 0 3px 15px rgba(0,0,0,.1);
 }
 
-
 /* VISUAL ART MOVIES LOGO */
+
 .brand-logo-wrap {
   display: block;
   width: 100%;
@@ -171,7 +172,7 @@ button:disabled {
   margin-top: 15px;
 }
 
-#welcomeBanner  {
+#welcomeBanner {
   text-transform: uppercase;
   display: none;
   margin: 22px 0;
@@ -223,6 +224,165 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* DECLARATION MODAL */
+
+#termsModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, .88);
+  padding: 16px;
+  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+}
+
+#termsModal.visible {
+  display: flex;
+}
+
+.terms-box {
+  width: 100%;
+  max-width: 760px;
+  max-height: 94vh;
+  overflow-y: auto;
+  background: #fff;
+  color: #222;
+  border-radius: 10px;
+  padding: 25px;
+  text-align: left;
+  box-shadow: 0 5px 30px rgba(0,0,0,.4);
+}
+
+.terms-heading {
+  text-align: center;
+  margin: 0 0 8px;
+  font-size: 25px;
+  font-weight: 800;
+  color: #111;
+}
+
+.terms-subheading {
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.language-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+
+.language-button {
+  width: auto;
+  max-width: none;
+  min-width: 100px;
+  padding: 10px 16px;
+  margin: 0;
+  background: #eee;
+  color: #222;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.language-button.active {
+  background: #1456a0;
+  color: #fff;
+  border-color: #1456a0;
+}
+
+.viewer-identity {
+  padding: 13px;
+  margin: 15px 0;
+  background: #f1f5fa;
+  border: 1px solid #d7e2ef;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.viewer-identity strong {
+  color: #111;
+}
+
+.terms-introduction {
+  line-height: 1.7;
+  font-size: 15px;
+  margin: 18px 0;
+  color: #333;
+}
+
+.terms-list {
+  padding-left: 25px;
+  margin: 15px 0;
+}
+
+.terms-list li {
+  margin-bottom: 13px;
+  line-height: 1.65;
+  font-size: 14px;
+  color: #333;
+}
+
+.terms-confirmation {
+  margin-top: 18px;
+  padding: 14px;
+  background: #fff8e7;
+  border: 1px solid #e8d49b;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.terms-accept-button {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 20px 0 5px;
+  padding: 16px;
+  background: #1456a0;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  border-radius: 6px;
+}
+
+.terms-accept-button:hover {
+  background: #0d417d;
+}
+
+.terms-status {
+  text-align: center;
+  font-size: 13px;
+  color: #555;
+  min-height: 20px;
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 18px;
+  }
+
+  .terms-box {
+    padding: 18px;
+  }
+
+  .terms-heading {
+    font-size: 21px;
+  }
+
+  .terms-list li {
+    font-size: 13px;
+  }
+}
 </style>
 
 <script src="https://player.vdocipher.com/v2/api.js"></script>
@@ -234,13 +394,12 @@ button:disabled {
 
   <div class="brand-logo-wrap">
     <img
-      class="brand-logo" 
+      class="brand-logo"
       src="vam-logo.png"
       alt="Visual Art Movies logo"
     >
   </div>
 
-  
   <div id="verificationSection">
     <h3>Viewer Verification</h3>
     <p>Enter the six-digit OTP provided with your invitation.</p>
@@ -356,6 +515,71 @@ button:disabled {
 
 </div>
 
+
+<!-- COMPULSORY VIEWER DECLARATION -->
+
+<div id="termsModal" role="dialog" aria-modal="true"
+     aria-labelledby="termsHeading">
+
+  <div class="terms-box">
+
+    <h2 class="terms-heading" id="termsHeading">
+      VIEWER DECLARATION
+    </h2>
+
+    <p class="terms-subheading" id="termsSubheading">
+      Visual Art Movies - Private Film Screening
+    </p>
+
+    <div class="language-buttons">
+
+      <button
+        type="button"
+        class="language-button active"
+        data-language="en"
+      >English</button>
+
+      <button
+        type="button"
+        class="language-button"
+        data-language="ta"
+      >தமிழ்</button>
+
+      <button
+        type="button"
+        class="language-button"
+        data-language="si"
+      >සිංහල</button>
+
+    </div>
+
+    <div class="viewer-identity" id="viewerIdentity">
+      <div><strong>Name:</strong> <span id="termsViewerName"></span></div>
+      <div><strong>Email:</strong> <span id="termsViewerEmail"></span></div>
+    </div>
+
+    <p class="terms-introduction" id="termsIntroduction"></p>
+
+    <ol class="terms-list" id="termsList"></ol>
+
+    <div class="terms-confirmation" id="termsConfirmation"></div>
+
+    <button
+      id="acceptTermsButton"
+      class="terms-accept-button"
+      type="button"
+    >
+      I AGREE &amp; ACCEPT
+    </button>
+
+    <p id="termsStatus" class="terms-status"
+       role="status" aria-live="polite"></p>
+
+  </div>
+
+</div>
+
+
 <script>
 
 // SUPABASE CONFIGURATION
@@ -380,6 +604,14 @@ const SUBMIT_REVIEW_ENDPOINT =
 
 const REVIEW_STATUS_ENDPOINT =
   SUPABASE_URL + "/functions/v1/get-viewer-review-status";
+
+const ACCEPTANCE_ENDPOINT =
+  SUPABASE_URL + "/functions/v1/record-screening-acceptance";
+
+const ACCEPTANCE_STATUS_ENDPOINT =
+  SUPABASE_URL + "/functions/v1/get-screening-acceptance-status";
+
+const TERMS_VERSION = "2026-12-30-v1";
 
 const invitationToken =
   new URLSearchParams(window.location.search).get("invite");
@@ -433,8 +665,6 @@ const welcomeBanner =
 const welcomeName =
   document.getElementById("welcomeName");
 
-let selectedRating = 0;
-
 const reviewTextInput =
   document.getElementById("reviewText");
 
@@ -445,64 +675,458 @@ const reviewMessage =
   document.getElementById("reviewMessage");
 
 
-// PLAYER STATE
+// DECLARATION ELEMENTS
 
+const termsModal =
+  document.getElementById("termsModal");
+
+const termsViewerName =
+  document.getElementById("termsViewerName");
+
+const termsViewerEmail =
+  document.getElementById("termsViewerEmail");
+
+const termsIntroduction =
+  document.getElementById("termsIntroduction");
+
+const termsList =
+  document.getElementById("termsList");
+
+const termsConfirmation =
+  document.getElementById("termsConfirmation");
+
+const acceptTermsButton =
+  document.getElementById("acceptTermsButton");
+
+const termsStatus =
+  document.getElementById("termsStatus");
+
+const languageButtons =
+  document.querySelectorAll(".language-button");
+
+let selectedLanguage = "en";
+let currentViewerSession = null;
+let currentViewerName = "";
+let currentViewerEmail = "";
+let acceptanceInProgress = false;
 let playbackInProgress = false;
-let vdoPlayer = null;
-let progressInterval = null;
-let progressReady = false;
-let restoreFinished = false;
-let savedPositionFromServer = 0;
 
-let savePromise = null;
-let completionConfirmed = false;
-let completionReporting = false;
+let selectedRating = 0;
 
-let reviewSubmissionInProgress = false;
+
+// DECLARATION TRANSLATIONS
+
+const declarationTranslations = {
+
+  en: {
+    heading: "VIEWER DECLARATION",
+    subheading: "Visual Art Movies - Private Film Screening",
+    name: "Name:",
+    email: "Email:",
+
+    introduction:
+      "I, {name}, using my registered email address {email}, hereby acknowledge, declare and agree to the following conditions in connection with my private screening access provided by Visual Art Movies:",
+
+    terms: [
+      "I understand that the invitation and access provided to me are exclusively for my personal and private viewing of the film. This access is not transferable and must not be used by any other person.",
+
+      "I agree not to share, forward, transfer, disclose or otherwise make available my invitation link, OTP, access credentials or viewing session to any other person.",
+
+      "I agree not to download, copy, screen-record, capture, reproduce, distribute, broadcast, publish, upload, transmit or share the film, in whole or in part, without prior written permission from Visual Art Movies or the relevant rights holder.",
+
+      "I understand that a moving digital watermark may appear during the screening and may identify my viewing session through my registered email address.",
+
+      "I agree not to bypass, disable, interfere with or attempt to circumvent any security, access-control, watermarking or playback-protection measures used for this private screening.",
+
+      "I understand that this invitation provides access to one complete screening. Once the film has been fully watched and completion has been recorded, my viewing access will be disabled and replay will not be permitted through this invitation.",
+
+      "I acknowledge and respect the copyright, intellectual property rights and other applicable rights relating to the film and its associated materials. I will not use or exploit the film beyond the private viewing permission granted to me.",
+
+      "I confirm that I have read and understood this declaration, that I am accepting these conditions voluntarily, and that I agree to comply with all the conditions stated above.",
+
+      "I understand and acknowledge that my IP address may be recorded together with my registered email address and the date and time of acceptance for screening security, access verification and record-keeping purposes."
+    ],
+
+    confirmation:
+      "By clicking “I AGREE & ACCEPT”, I confirm that I have read, understood and voluntarily accepted this declaration.",
+
+    acceptButton: "I AGREE & ACCEPT",
+
+    accepting: "Recording your acceptance. Please wait...",
+
+    success: "Acceptance recorded successfully.",
+
+    error: "Your acceptance could not be recorded. Please try again.",
+
+    identityError: "Viewer identity could not be verified. Please refresh the page or contact Visual Art Movies."
+  },
+
+
+  ta: {
+    heading: "பார்வையாளர் உறுதிமொழி",
+    subheading: "விஷுவல் ஆர்ட் மூவீஸ் - தனிப்பட்ட திரைப்படத் திரையிடல்",
+    name: "பெயர்:",
+    email: "மின்னஞ்சல்:",
+
+    introduction:
+      "நான், {name}, எனது பதிவு செய்யப்பட்ட மின்னஞ்சல் முகவரி {email} ஐப் பயன்படுத்தி, விஷுவல் ஆர்ட் மூவீஸ் நிறுவனம் எனக்கு வழங்கியுள்ள தனிப்பட்ட திரைப்படத் திரையிடல் அணுகல் தொடர்பாகப் பின்வரும் நிபந்தனைகளை அறிந்து, ஏற்றுக்கொண்டு உறுதியளிக்கின்றேன்:",
+
+    terms: [
+      "எனக்கு வழங்கப்பட்ட அழைப்பும் அணுகல் அனுமதியும் திரைப்படத்தை நான் தனிப்பட்ட முறையில் பார்ப்பதற்காக மட்டுமே என்பதையும், இந்த அனுமதியை வேறு எவருக்கும் மாற்றி வழங்க முடியாது என்பதையும் நான் புரிந்துகொள்கிறேன்.",
+
+      "எனது அழைப்பு இணைப்பு, OTP குறியீடு, அணுகல் விவரங்கள் அல்லது பார்வையிடும் அமர்வு ஆகியவற்றை வேறு எவருடனும் பகிரவோ, அனுப்பவோ, மாற்றிக் கொடுக்கவோ அல்லது வெளிப்படுத்தவோ மாட்டேன் என ஒப்புக்கொள்கிறேன்.",
+
+      "விஷுவல் ஆர்ட் மூவீஸ் அல்லது சம்பந்தப்பட்ட உரிமையாளரின் முன்கூட்டிய எழுத்துமூல அனுமதியின்றி, திரைப்படத்தை முழுமையாகவோ அல்லது பகுதியாகவோ பதிவிறக்கம் செய்யவோ, நகலெடுக்கவோ, திரையைப் பதிவு செய்யவோ, படம்பிடிக்கவோ, மீளுருவாக்கம் செய்யவோ, விநியோகிக்கவோ, ஒளிபரப்பவோ, வெளியிடவோ, பதிவேற்றவோ, அனுப்பவோ அல்லது பகிரவோ மாட்டேன் என ஒப்புக்கொள்கிறேன்.",
+
+      "திரையிடலின் போது நகரும் டிஜிட்டல் வாட்டர்மார்க் தோன்றக்கூடும் என்பதையும், அது எனது பதிவு செய்யப்பட்ட மின்னஞ்சல் முகவரியின் மூலம் எனது பார்வையிடும் அமர்வை அடையாளம் காண உதவக்கூடும் என்பதையும் புரிந்துகொள்கிறேன்.",
+
+      "இந்தத் தனிப்பட்ட திரையிடலுக்காகப் பயன்படுத்தப்படும் பாதுகாப்பு, அணுகல் கட்டுப்பாடு, வாட்டர்மார்க் அல்லது வீடியோ இயக்கப் பாதுகாப்பு நடவடிக்கைகளைத் தவிர்க்கவோ, முடக்கவோ, குறுக்கிடவோ அல்லது அவற்றை மீற முயற்சிக்கவோ மாட்டேன் என ஒப்புக்கொள்கிறேன்.",
+
+      "இந்த அழைப்பின் மூலம் ஒரு முழுமையான திரைப்படத் திரையிடலுக்கான அணுகல் மட்டுமே வழங்கப்பட்டுள்ளது என்பதைப் புரிந்துகொள்கிறேன். திரைப்படம் முழுமையாகப் பார்க்கப்பட்டு நிறைவு பதிவு செய்யப்பட்டவுடன், இந்த அழைப்பின் மூலம் மீண்டும் பார்க்க முடியாத வகையில் எனது அணுகல் முடக்கப்படும்.",
+
+      "திரைப்படம் மற்றும் அதனுடன் தொடர்புடைய உள்ளடக்கங்களின் பதிப்புரிமை, அறிவுசார் சொத்துரிமை மற்றும் ஏனைய பொருந்தக்கூடிய உரிமைகளை மதிக்கிறேன். எனக்கு வழங்கப்பட்ட தனிப்பட்ட பார்வை அனுமதிக்கு அப்பால் திரைப்படத்தைப் பயன்படுத்தவோ அல்லது வணிக ரீதியாகப் பயன்படுத்தவோ மாட்டேன்.",
+
+      "இந்த உறுதிமொழியை நான் வாசித்து, புரிந்துகொண்டுள்ளேன் என்றும், இதில் குறிப்பிடப்பட்டுள்ள நிபந்தனைகளை எனது சொந்த விருப்பத்தின் பேரில் ஏற்றுக்கொள்கிறேன் என்றும், அவற்றைப் பின்பற்ற ஒப்புக்கொள்கிறேன் என்றும் உறுதிப்படுத்துகிறேன்.",
+
+      "திரையிடல் பாதுகாப்பு, அணுகல் சரிபார்ப்பு மற்றும் பதிவுப் பராமரிப்பு நோக்கங்களுக்காக, எனது பதிவு செய்யப்பட்ட மின்னஞ்சல் முகவரி மற்றும் ஏற்றுக்கொண்ட தேதி, நேரம் ஆகியவற்றுடன் எனது IP முகவரியும் பதிவு செய்யப்படலாம் என்பதைப் புரிந்துகொண்டு ஏற்றுக்கொள்கிறேன்."
+    ],
+
+    confirmation:
+      "“நான் ஏற்றுக்கொள்கிறேன்” என்பதை அழுத்துவதன் மூலம், இந்த உறுதிமொழியை வாசித்து, புரிந்துகொண்டு, எனது சொந்த விருப்பத்தின் பேரில் ஏற்றுக்கொள்கிறேன் என்பதை உறுதிப்படுத்துகிறேன்.",
+
+    acceptButton: "நான் ஏற்றுக்கொள்கிறேன்",
+
+    accepting: "உங்களது ஏற்றுக்கொள்ளல் பதிவு செய்யப்படுகிறது. காத்திருக்கவும்...",
+
+    success: "உங்களது ஏற்றுக்கொள்ளல் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.",
+
+    error: "உங்களது ஏற்றுக்கொள்ளலைப் பதிவு செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+
+    identityError: "பார்வையாளரின் அடையாளத்தைச் சரிபார்க்க முடியவில்லை. பக்கத்தை மீள்பதிவேற்றவும் அல்லது விஷுவல் ஆர்ட் மூவீஸைத் தொடர்புகொள்ளவும்."
+  },
+
+
+  si: {
+    heading: "නරඹන්නාගේ ප්‍රකාශය",
+    subheading: "Visual Art Movies - පෞද්ගලික චිත්‍රපට දර්ශනය",
+
+    name: "නම:",
+    email: "විද්‍යුත් තැපෑල:",
+
+    introduction:
+      "මම, {name}, මාගේ ලියාපදිංචි විද්‍යුත් තැපැල් ලිපිනය වන {email} භාවිත කරමින්, Visual Art Movies විසින් මට ලබා දී ඇති පෞද්ගලික චිත්‍රපට දර්ශනය නැරඹීමේ ප්‍රවේශය සම්බන්ධයෙන් පහත සඳහන් කොන්දේසි පිළිගෙන ප්‍රකාශ කර එකඟ වෙමි:",
+
+    terms: [
+      "මට ලබා දී ඇති ආරාධනය සහ ප්‍රවේශ අවසරය චිත්‍රපටය මා පෞද්ගලිකව නැරඹීම සඳහා පමණක් බවත්, එම අවසරය වෙනත් පුද්ගලයෙකුට පැවරිය නොහැකි බවත් මම අවබෝධ කර ගනිමි.",
+
+      "මාගේ ආරාධනා සබැඳිය, OTP කේතය, ප්‍රවේශ තොරතුරු හෝ නැරඹීමේ සැසිය වෙනත් කිසිදු පුද්ගලයෙකු සමඟ බෙදා ගැනීම, යොමු කිරීම, පැවරීම හෝ හෙළි කිරීම නොකරන බවට එකඟ වෙමි.",
+
+      "Visual Art Movies හෝ අදාළ අයිතිවාසිකම් හිමිකරුගේ පූර්ව ලිඛිත අවසරයකින් තොරව චිත්‍රපටය සම්පූර්ණයෙන් හෝ කොටසක් වශයෙන් බාගත කිරීම, පිටපත් කිරීම, තිරය පටිගත කිරීම, ග්‍රහණය කිරීම, ප්‍රතිනිෂ්පාදනය කිරීම, බෙදා හැරීම, විකාශනය කිරීම, ප්‍රකාශයට පත් කිරීම, උඩුගත කිරීම, සම්ප්‍රේෂණය කිරීම හෝ බෙදා ගැනීම නොකරන බවට එකඟ වෙමි.",
+
+      "දර්ශනය අතරතුර චලනය වන ඩිජිටල් ජල සලකුණක් (Watermark) දිස්විය හැකි බවත්, එමඟින් මාගේ ලියාපදිංචි විද්‍යුත් තැපැල් ලිපිනය හරහා මාගේ නැරඹීමේ සැසිය හඳුනාගත හැකි බවත් මම අවබෝධ කර ගනිමි.",
+
+      "මෙම පෞද්ගලික දර්ශනය සඳහා භාවිත කරන ආරක්ෂක, ප්‍රවේශ පාලන, ජල සලකුණු හෝ වීඩියෝ ධාවන ආරක්ෂණ ක්‍රම මඟහැරීම, අක්‍රිය කිරීම, ඒවාට බාධා කිරීම හෝ ඒවා මඟහැරීමට උත්සාහ කිරීම නොකරන බවට එකඟ වෙමි.",
+
+      "මෙම ආරාධනය මඟින් ලබා දෙන්නේ එක් සම්පූර්ණ චිත්‍රපට දර්ශනයක් නැරඹීමේ අවසරයක් පමණක් බව මම අවබෝධ කර ගනිමි. චිත්‍රපටය සම්පූර්ණයෙන් නරඹා අවසන් වූ බව සටහන් කළ පසු, මෙම ආරාධනය හරහා නැවත නැරඹීමට නොහැකි වන පරිදි මාගේ ප්‍රවේශය අක්‍රිය කරනු ලැබේ.",
+
+      "චිත්‍රපටයට සහ ඒ හා සම්බන්ධ ද්‍රව්‍යවලට අදාළ ප්‍රකාශන හිමිකම්, බුද්ධිමය දේපළ අයිතිවාසිකම් සහ අනෙකුත් අදාළ අයිතිවාසිකම්වලට මම ගරු කරමි. මට ලබා දී ඇති පෞද්ගලික නැරඹීමේ අවසරයෙන් ඔබ්බට චිත්‍රපටය භාවිත කිරීම හෝ එයින් ප්‍රයෝජන ගැනීම නොකරමි.",
+
+      "මෙම ප්‍රකාශය මා කියවා අවබෝධ කර ගත් බවත්, මෙහි සඳහන් කොන්දේසි මාගේ ස්වේච්ඡා කැමැත්තෙන් පිළිගන්නා බවත්, ඒවාට අනුකූලව කටයුතු කිරීමට එකඟ වන බවත් තහවුරු කරමි.",
+
+      "දර්ශනයේ ආරක්ෂාව, ප්‍රවේශය තහවුරු කිරීම සහ වාර්තා පවත්වාගෙන යාම සඳහා, මාගේ ලියාපදිංචි විද්‍යුත් තැපැල් ලිපිනය සහ පිළිගත් දිනය හා වේලාව සමඟ මාගේ IP ලිපිනය ද සටහන් කරනු ලැබිය හැකි බව මම අවබෝධ කරගෙන පිළිගනිමි."
+    ],
+
+    confirmation:
+      "“මම එකඟ වෙමි සහ පිළිගනිමි” යන බොත්තම ක්ලික් කිරීමෙන්, මෙම ප්‍රකාශය මා කියවා, අවබෝධ කරගෙන, මාගේ ස්වේච්ඡා කැමැත්තෙන් පිළිගත් බව තහවුරු කරමි.",
+
+    acceptButton: "මම එකඟ වෙමි සහ පිළිගනිමි",
+
+    accepting: "ඔබගේ පිළිගැනීම සටහන් කරමින් පවතී. කරුණාකර රැඳී සිටින්න...",
+
+    success: "ඔබගේ පිළිගැනීම සාර්ථකව සටහන් කර ඇත.",
+
+    error: "ඔබගේ පිළිගැනීම සටහන් කිරීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.",
+
+    identityError: "නරඹන්නාගේ අනන්‍යතාව තහවුරු කළ නොහැක. පිටුව නැවත පූරණය කරන්න හෝ Visual Art Movies අමතන්න."
+  }
+
+};
+
+
+// RENDER DECLARATION IN SELECTED LANGUAGE
+
+function renderDeclaration(language) {
+
+  const translation =
+    declarationTranslations[language] ||
+    declarationTranslations.en;
+
+  selectedLanguage = language;
+
+  document.documentElement.lang = language;
+
+  document.getElementById("termsHeading").textContent =
+    translation.heading;
+
+  document.getElementById("termsSubheading").textContent =
+    translation.subheading;
+
+  termsViewerName.textContent = currentViewerName;
+  termsViewerEmail.textContent = currentViewerEmail;
+
+  const identityLabels =
+    document.querySelectorAll("#viewerIdentity strong");
+
+  identityLabels[0].textContent = translation.name;
+  identityLabels[1].textContent = translation.email;
+
+  termsIntroduction.textContent =
+    translation.introduction
+      .replace("{name}", currentViewerName)
+      .replace("{email}", currentViewerEmail);
+
+  termsList.replaceChildren();
+
+  translation.terms.forEach(function(term) {
+
+    const item = document.createElement("li");
+    item.textContent = term;
+
+    termsList.appendChild(item);
+
+  });
+
+  termsConfirmation.textContent =
+    translation.confirmation;
+
+  acceptTermsButton.textContent =
+    translation.acceptButton;
+
+  termsStatus.textContent = "";
+
+  languageButtons.forEach(function(button) {
+
+    const active =
+      button.dataset.language === language;
+
+    button.classList.toggle("active", active);
+
+    button.setAttribute(
+      "aria-pressed",
+      active ? "true" : "false"
+    );
+
+  });
+
+}
+
+
+// SHOW DECLARATION
+
+function showDeclaration(viewerSession, viewerName, viewerEmail) {
+
+  if (!viewerSession || !viewerName || !viewerEmail) {
+
+    message.textContent =
+      declarationTranslations.en.identityError;
+
+    return;
+  }
+
+  currentViewerSession = viewerSession;
+  currentViewerName = viewerName;
+  currentViewerEmail = viewerEmail;
+
+  setViewerName(viewerName);
+
+  hideVerification();
+
+  playerSection.style.display = "none";
+  reviewSection.style.display = "none";
+
+  videoPlayer.src = "about:blank";
+
+  renderDeclaration(selectedLanguage);
+
+  termsModal.classList.add("visible");
+
+  acceptTermsButton.disabled = false;
+
+  message.textContent =
+    "Please read and accept the viewer declaration to continue.";
+
+}
+
+
+// HIDE DECLARATION AFTER SUCCESSFUL ACCEPTANCE
+
+function hideDeclaration() {
+
+  termsModal.classList.remove("visible");
+
+}
+
+
+// LANGUAGE BUTTONS
+
+languageButtons.forEach(function(button) {
+
+  button.addEventListener("click", function() {
+
+    renderDeclaration(button.dataset.language);
+
+  });
+
+});
+
+
+// RECORD VIEWER ACCEPTANCE
+
+async function acceptDeclaration() {
+
+  if (acceptanceInProgress) return;
+
+  if (!currentViewerSession) {
+
+    termsStatus.textContent =
+      declarationTranslations[selectedLanguage].identityError;
+
+    return;
+  }
+
+  const translation =
+    declarationTranslations[selectedLanguage];
+
+  acceptanceInProgress = true;
+
+  acceptTermsButton.disabled = true;
+
+  termsStatus.textContent =
+    translation.accepting;
+
+  try {
+
+    const response = await fetch(
+      ACCEPTANCE_ENDPOINT,
+      {
+        method: "POST",
+        headers: requestHeaders(),
+        body: JSON.stringify({
+          viewer_session: currentViewerSession,
+          accepted_language: selectedLanguage,
+          terms_version: TERMS_VERSION
+        })
+      }
+    );
+
+    const result = await readResponse(response);
+
+    if (!response.ok || !result.success) {
+
+      termsStatus.textContent =
+        result.error || translation.error;
+
+      acceptTermsButton.disabled = false;
+
+      return;
+    }
+
+    termsStatus.textContent =
+      translation.success;
+
+    // Acceptance is now recorded by the server.
+    // Only now may playback be loaded.
+
+    const sessionToLoad = currentViewerSession;
+
+    hideDeclaration();
+
+    message.textContent = "";
+
+    await loadPlayback(sessionToLoad);
+
+  } catch (error) {
+
+    console.error("Declaration acceptance error:", error);
+
+    termsStatus.textContent =
+      translation.error;
+
+    acceptTermsButton.disabled = false;
+
+  } finally {
+
+    acceptanceInProgress = false;
+
+  }
+
+}
+
+
+// ACCEPT BUTTON
+
+acceptTermsButton.addEventListener(
+  "click",
+  acceptDeclaration
+);
 
 
 // REQUEST HEADERS
 
 function requestHeaders() {
+
   return {
     "Content-Type": "application/json",
     "apikey": SUPABASE_KEY,
     "Accept": "application/json"
   };
+
 }
 
 
 // READ SERVER RESPONSE
 
 async function readResponse(response) {
+
   const responseText = await response.text();
 
   try {
+
     return JSON.parse(responseText);
+
   } catch {
+
     return {
       error: responseText || "Empty server response"
     };
+
   }
+
 }
 
 
 // HIDE OTP FORM
 
 function hideVerification() {
+
   verificationSection.style.display = "none";
+
 }
 
 
 // STOP PROGRESS TRACKING
 
 function stopProgressTracking() {
+
   progressReady = false;
 
   if (progressInterval) {
+
     clearInterval(progressInterval);
     progressInterval = null;
+
   }
+
 }
 
 
@@ -546,16 +1170,21 @@ async function checkReviewStatus(viewerSession) {
     const result = await readResponse(response);
 
     if (!response.ok || !result.success) {
+
       reviewMessage.textContent =
         "Unable to check your review status. Please refresh the page to try again.";
+
       return;
+
     }
 
     setViewerName(result.viewer_name);
 
     if (!result.completed) {
+
       reviewSection.style.display = "none";
       return;
+
     }
 
     completionConfirmed = true;
@@ -644,13 +1273,17 @@ function waitForVdoAPI() {
       attempts++;
 
       if (window.VdoPlayer) {
+
         clearInterval(check);
         resolve();
+
       }
 
       if (attempts >= 100) {
+
         clearInterval(check);
         reject(new Error("VdoCipher player API did not load."));
+
       }
 
     }, 100);
@@ -697,7 +1330,9 @@ function restoreVideoPosition() {
     progressReady = true;
 
   } catch (error) {
+
     console.error("Position restoration error:", error);
+
   }
 
 }
@@ -728,6 +1363,7 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
     }
 
     return await saveProgress(keepAlive, true);
+
   }
 
   let position;
@@ -744,7 +1380,9 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
       !Number.isFinite(duration) ||
       duration <= 0
     ) {
+
       return null;
+
     }
 
     try {
@@ -808,6 +1446,7 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
           completed: false,
           error: result.error || "Progress save failed"
         };
+
       }
 
       return {
@@ -969,9 +1608,11 @@ async function connectPlayer(savedPosition) {
 
     progressInterval = setInterval(
       function() {
+
         if (!completionConfirmed) {
           saveProgress();
         }
+
       },
       15000
     );
@@ -989,6 +1630,7 @@ async function connectPlayer(savedPosition) {
 
 
 // LOAD VIDEO PLAYBACK
+// This function is called only after acceptance is confirmed.
 
 async function loadPlayback(viewerSession) {
 
@@ -1032,6 +1674,7 @@ async function loadPlayback(viewerSession) {
         (result.error || "Unknown server error.");
 
       return;
+
     }
 
     if (
@@ -1047,6 +1690,7 @@ async function loadPlayback(viewerSession) {
         JSON.stringify(result, null, 2);
 
       return;
+
     }
 
     setViewerName(result.viewer_name);
@@ -1065,7 +1709,9 @@ async function loadPlayback(viewerSession) {
     videoPlayer.addEventListener(
       "load",
       function() {
+
         connectPlayer(result.saved_position_seconds || 0);
+
       },
       { once: true }
     );
@@ -1095,6 +1741,94 @@ async function loadPlayback(viewerSession) {
 }
 
 
+// CHECK ACCEPTANCE BEFORE RESTORING PLAYBACK
+
+async function checkAcceptanceAndContinue(viewerSession) {
+
+  try {
+
+    const response = await fetch(
+      ACCEPTANCE_STATUS_ENDPOINT,
+      {
+        method: "POST",
+        headers: requestHeaders(),
+        body: JSON.stringify({
+          viewer_session: viewerSession
+        })
+      }
+    );
+
+    const result = await readResponse(response);
+
+    if (!response.ok || !result.success) {
+
+      message.textContent =
+        result.error ||
+        "Unable to verify your declaration status. Please refresh the page.";
+
+      return;
+
+    }
+
+    setViewerName(result.viewer_name);
+
+    currentViewerName = result.viewer_name || "";
+    currentViewerEmail = result.viewer_email || "";
+
+    // Completed viewers must not be offered replay.
+    if (result.status === "completed") {
+
+      hideVerification();
+
+      playerSection.style.display = "block";
+
+      showCompletedScreen();
+
+      await checkReviewStatus(viewerSession);
+
+      return;
+
+    }
+
+    if (result.status === "expired") {
+
+      message.textContent =
+        "This invitation is no longer active.";
+
+      return;
+
+    }
+
+    if (result.accepted === true) {
+
+      // Existing acceptance found. Continue without asking again.
+      hideVerification();
+
+      await loadPlayback(viewerSession);
+
+      return;
+
+    }
+
+    // No acceptance record exists. Show compulsory declaration.
+    showDeclaration(
+      viewerSession,
+      result.viewer_name,
+      result.viewer_email
+    );
+
+  } catch (error) {
+
+    console.error("Acceptance status check error:", error);
+
+    message.textContent =
+      "Unable to check your declaration status. Please refresh the page.";
+
+  }
+
+}
+
+
 // SUBMIT VIEWER REVIEW
 
 async function submitReview() {
@@ -1115,6 +1849,7 @@ async function submitReview() {
       "You can submit a review only after completing the film.";
 
     return;
+
   }
 
   if (!reviewerName || reviewerName.length > 100) {
@@ -1123,6 +1858,7 @@ async function submitReview() {
       "Please enter a display name of up to 100 characters.";
 
     return;
+
   }
 
   if (
@@ -1135,6 +1871,7 @@ async function submitReview() {
       "Please select a rating between 1 and 10.";
 
     return;
+
   }
 
   if (reviewText.length > 3000) {
@@ -1143,6 +1880,7 @@ async function submitReview() {
       "Your review must be 3000 characters or fewer.";
 
     return;
+
   }
 
   const viewerSession =
@@ -1155,6 +1893,7 @@ async function submitReview() {
       "Please use the original browser and device.";
 
     return;
+
   }
 
   reviewSubmissionInProgress = true;
@@ -1201,6 +1940,7 @@ async function submitReview() {
       }
 
       return;
+
     }
 
     if (result.success) {
@@ -1247,6 +1987,7 @@ async function verifyOTP() {
       "Invalid invitation link.";
 
     return;
+
   }
 
   if (!/^\d{6}$/.test(otp)) {
@@ -1255,6 +1996,7 @@ async function verifyOTP() {
       "Please enter a valid six-digit OTP.";
 
     return;
+
   }
 
   verifyButton.disabled = true;
@@ -1287,6 +2029,7 @@ async function verifyOTP() {
         (result.error || "Unable to verify invitation.");
 
       return;
+
     }
 
     if (result.verified && result.viewer_session) {
@@ -1305,14 +2048,16 @@ async function verifyOTP() {
           "could not save your secure session.";
 
         return;
+
       }
 
-      message.textContent =
-        "OTP verified successfully. Preparing your screening...";
+      // Do not load the video yet.
+      // First check whether the declaration has been accepted.
 
-      await loadPlayback(result.viewer_session);
+      await checkAcceptanceAndContinue(result.viewer_session);
 
       return;
+
     }
 
     if (
@@ -1320,11 +2065,24 @@ async function verifyOTP() {
       result.session_already_exists
     ) {
 
-      message.textContent =
-        "This invitation already has a registered viewing session. " +
-        "Please use the original browser and device.";
+      // If this browser already has the session, use it.
+      const savedSession =
+        localStorage.getItem(SESSION_STORAGE_KEY);
+
+      if (savedSession) {
+
+        await checkAcceptanceAndContinue(savedSession);
+
+      } else {
+
+        message.textContent =
+          "This invitation already has a registered viewing session. " +
+          "Please use the original browser and device.";
+
+      }
 
       return;
+
     }
 
     message.textContent =
@@ -1360,6 +2118,7 @@ window.addEventListener(
       verificationSection.style.display = "none";
 
       return;
+
     }
 
     try {
@@ -1372,60 +2131,14 @@ window.addEventListener(
         message.textContent =
           "Restoring your secure viewing session...";
 
-        // Check completion status separately. If this optional request
-        // has a network problem, still try to restore video playback.
-        try {
-
-          const statusResponse = await fetch(
-            REVIEW_STATUS_ENDPOINT,
-            {
-              method: "POST",
-              headers: requestHeaders(),
-              body: JSON.stringify({
-                viewer_session: savedSession
-              })
-            }
-          );
-
-          const statusResult =
-            await readResponse(statusResponse);
-
-          if (statusResponse.ok && statusResult.success) {
-            setViewerName(statusResult.viewer_name);
-          }
-
-          if (
-            statusResponse.ok &&
-            statusResult.success &&
-            statusResult.completed
-          ) {
-
-            hideVerification();
-
-            playerSection.style.display = "block";
-
-            showCompletedScreen();
-
-            await checkReviewStatus(savedSession);
-
-            return;
-
-          }
-
-        } catch (statusError) {
-
-          console.warn(
-            "Review-status check failed; attempting playback restoration.",
-            statusError
-          );
-
-        }
-
-        await loadPlayback(savedSession);
+        // Always check the acceptance record before playback.
+        await checkAcceptanceAndContinue(savedSession);
 
       }
 
     } catch (error) {
+
+      console.error("Session restoration error:", error);
 
       message.textContent =
         "Unable to restore your secure viewing session. " +
@@ -1442,7 +2155,9 @@ window.addEventListener(
 window.addEventListener(
   "pagehide",
   function() {
+
     saveProgress(true);
+
   }
 );
 
@@ -1466,7 +2181,9 @@ document.addEventListener(
 completionRetryButton.addEventListener(
   "click",
   function() {
+
     reportVideoCompletion();
+
   }
 );
 
@@ -1488,6 +2205,7 @@ ratingOptions.addEventListener("click", function(event) {
         button === selectedButton;
 
       button.classList.toggle("selected", isSelected);
+
       button.setAttribute(
         "aria-pressed",
         isSelected ? "true" : "false"
