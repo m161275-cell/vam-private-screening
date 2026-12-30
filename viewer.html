@@ -559,16 +559,10 @@ button:disabled {
       >සිංහල</button>
 
     </div>
-termsIntroduction.innerHTML =
-  translation.introduction
-    .replace(
-      "{name}",
-      "<strong>" + escapeHTML(currentViewerName.toLocaleUpperCase()) + "</strong>"
-    )
-    .replace(
-      "{email}",
-      "<strong>" + escapeHTML(currentViewerEmail) + "</strong>"
-    );
+<div class="viewer-identity" id="viewerIdentity">
+  <div><strong>Name:</strong> <span id="termsViewerName"></span></div>
+  <div><strong>Email:</strong> <span id="termsViewerEmail"></span></div>
+</div>
    
 
     <p class="terms-introduction" id="termsIntroduction"></p>
