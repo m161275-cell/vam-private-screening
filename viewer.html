@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -102,10 +101,10 @@ button:disabled {
 }
 
 #message {
-  margin-top: 18px;
+  margin-top: 14px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  text-align: left;
+  text-align: center;
   font-size: 14px;
 }
 
@@ -129,8 +128,11 @@ button:disabled {
 }
 
 #playerStatus {
-  margin: 15px 0;
-  font-size: 14px;
+  margin: 18px 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #222;
+  text-align: center;
 }
 
 #completionRetryButton {
@@ -178,7 +180,7 @@ button:disabled {
   background: #eaf3ff;
   border: 1px solid #c9def8;
   border-radius: 8px;
-  font-size: clamp(25px, 5vw, 38px);
+  font-size: clamp(28px, 6vw, 42px);
   font-weight: 800;
   letter-spacing: 1px;
   overflow-wrap: anywhere;
@@ -238,10 +240,7 @@ button:disabled {
     >
   </div>
 
-  <h2>VISUAL ART MOVIES</h2>
-  <p>Private Film Screening</p>
-  <hr>
-
+  
   <div id="verificationSection">
     <h3>Viewer Verification</h3>
     <p>Enter the six-digit OTP provided with your invitation.</p>
@@ -267,9 +266,7 @@ button:disabled {
   </div>
 
   <div id="playerSection">
-    <h3>Private Film Screening</h3>
-
-    <p id="playerStatus">Preparing your secure video...</p>
+    <p id="playerStatus">Your secure screening session is loading...</p>
 
     <div class="player-container">
       <iframe
@@ -1076,19 +1073,18 @@ async function loadPlayback(viewerSession) {
     videoPlayer.src = playerURL.toString();
 
     playerStatus.textContent =
-      "Loading your secure film...";
+      "Your secure screening session is loading...";
 
-message.textContent =
-  "WELCOME, " +
-  (result.viewer_name || "VIEWER").toUpperCase() +
-  ". ENJOY THE SCREENING.";
+  } catch (error) {
+
+    console.error("Playback loading error:", error);
 
     playerStatus.textContent =
-      "Connection problem.";
+      "Unable to load your secure screening session.";
 
     message.textContent =
-      "Unable to contact the playback server.\n" +
-      (error.message || "Please try again.");
+      "Connection problem. Please refresh the page or try again.\n" +
+      (error && error.message ? error.message : "");
 
   } finally {
 
