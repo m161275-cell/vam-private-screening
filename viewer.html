@@ -1165,7 +1165,7 @@ function stopProgressTracking() {
 function setViewerName(name) {
 
   const cleanName = typeof name === "string"
-    ? name.trim()
+    ? name.trim().toLocaleUpperCase()
     : "";
 
   if (!cleanName) return;
@@ -1178,7 +1178,6 @@ function setViewerName(name) {
   }
 
 }
-
 
 // CHECK REVIEW STATUS
 
