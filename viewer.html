@@ -1,4 +1,5 @@
 
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -59,10 +60,6 @@ textarea {
   resize: vertical;
   text-align: left;
   letter-spacing: normal;
-}
-
-select {
-  text-align: center;
 }
 
 button {
@@ -151,6 +148,57 @@ button:disabled {
   margin-top: 15px;
 }
 
+#welcomeBanner {
+  display: none;
+  margin: 22px 0;
+  padding: 16px 12px;
+  color: #1456a0;
+  background: #eaf3ff;
+  border: 1px solid #c9def8;
+  border-radius: 8px;
+  font-size: clamp(25px, 5vw, 38px);
+  font-weight: 800;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+}
+
+.rating-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  max-width: 400px;
+  margin: 14px auto;
+}
+
+.rating-option {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 13px 5px;
+  background: #fff;
+  color: #222;
+  border: 2px solid #bbb;
+  border-radius: 7px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.rating-option:hover {
+  border-color: #1456a0;
+}
+
+.rating-option.selected {
+  background: #1456a0;
+  color: #fff;
+  border-color: #1456a0;
+}
+
+.rating-option:focus-visible {
+  outline: 3px solid #f0b429;
+  outline-offset: 2px;
+}
+
 </style>
 
 <script src="https://player.vdocipher.com/v2/api.js"></script>
@@ -184,6 +232,10 @@ button:disabled {
 
   <p id="message" role="status" aria-live="polite"></p>
 
+  <div id="welcomeBanner" aria-live="polite">
+    WELCOME <span id="welcomeName"></span>!
+  </div>
+
   <div id="playerSection">
     <h3>Private Film Screening</h3>
 
@@ -202,8 +254,6 @@ button:disabled {
       Retry Completion Confirmation
     </button>
   </div>
-
-  <!-- POST-SCREENING REVIEW SECTION -->
 
   <div id="reviewSection">
 
@@ -224,27 +274,33 @@ button:disabled {
         id="reviewerName"
         type="text"
         maxlength="100"
-        placeholder="Enter the name to display with your review"
+        placeholder="Your invitation name will appear here"
         autocomplete="name"
       >
 
-      <label class="review-label" for="reviewRating">
+      <label class="review-label">
         Rate This Film (Required)
       </label>
 
-      <select id="reviewRating">
-        <option value="">Select a rating</option>
-        <option value="10">10 - Excellent</option>
-        <option value="9">9 - Outstanding</option>
-        <option value="8">8 - Very Good</option>
-        <option value="7">7 - Good</option>
-        <option value="6">6 - Above Average</option>
-        <option value="5">5 - Average</option>
-        <option value="4">4 - Below Average</option>
-        <option value="3">3 - Poor</option>
-        <option value="2">2 - Very Poor</option>
-        <option value="1">1 - Very Bad</option>
-      </select>
+      <div
+        id="ratingOptions"
+        class="rating-options"
+        role="group"
+        aria-label="Choose a film rating from 1 to 10"
+      >
+        <button class="rating-option" type="button" data-rating="1" aria-pressed="false">1</button>
+        <button class="rating-option" type="button" data-rating="2" aria-pressed="false">2</button>
+        <button class="rating-option" type="button" data-rating="3" aria-pressed="false">3</button>
+        <button class="rating-option" type="button" data-rating="4" aria-pressed="false">4</button>
+        <button class="rating-option" type="button" data-rating="5" aria-pressed="false">5</button>
+        <button class="rating-option" type="button" data-rating="6" aria-pressed="false">6</button>
+        <button class="rating-option" type="button" data-rating="7" aria-pressed="false">7</button>
+        <button class="rating-option" type="button" data-rating="8" aria-pressed="false">8</button>
+        <button class="rating-option" type="button" data-rating="9" aria-pressed="false">9</button>
+        <button class="rating-option" type="button" data-rating="10" aria-pressed="false">10</button>
+      </div>
+
+      <p class="review-note">1 = Very Poor &nbsp; | &nbsp; 10 = Excellent</p>
 
       <label class="review-label" for="reviewText">
         Your Review (Optional)
@@ -341,8 +397,16 @@ const reviewForm =
 const reviewerNameInput =
   document.getElementById("reviewerName");
 
-const reviewRatingInput =
-  document.getElementById("reviewRating");
+const ratingOptions =
+  document.getElementById("ratingOptions");
+
+const welcomeBanner =
+  document.getElementById("welcomeBanner");
+
+const welcomeName =
+  document.getElementById("welcomeName");
+
+let selectedRating = 0;
 
 const reviewTextInput =
   document.getElementById("reviewText");
@@ -415,6 +479,26 @@ function stopProgressTracking() {
 }
 
 
+// SHOW PERSONAL WELCOME MESSAGE AND PREFILL REVIEW NAME
+
+function setViewerName(name) {
+
+  const cleanName = typeof name === "string"
+    ? name.trim()
+    : "";
+
+  if (!cleanName) return;
+
+  welcomeName.textContent = cleanName;
+  welcomeBanner.style.display = "block";
+
+  if (!reviewerNameInput.value.trim()) {
+    reviewerNameInput.value = cleanName;
+  }
+
+}
+
+
 // CHECK REVIEW STATUS
 
 async function checkReviewStatus(viewerSession) {
@@ -439,6 +523,8 @@ async function checkReviewStatus(viewerSession) {
         "Unable to check your review status. Please refresh the page to try again.";
       return;
     }
+
+    setViewerName(result.viewer_name);
 
     if (!result.completed) {
       reviewSection.style.display = "none";
@@ -936,6 +1022,8 @@ async function loadPlayback(viewerSession) {
       return;
     }
 
+    setViewerName(result.viewer_name);
+
     const playerURL = new URL(
       "https://player.vdocipher.com/v2/"
     );
@@ -992,8 +1080,7 @@ async function submitReview() {
   const reviewerName =
     reviewerNameInput.value.trim();
 
-  const rating =
-    Number(reviewRatingInput.value);
+  const rating = selectedRating;
 
   const reviewText =
     reviewTextInput.value.trim();
@@ -1261,9 +1348,6 @@ window.addEventListener(
         message.textContent =
           "Restoring your secure viewing session...";
 
-        // Check completion BEFORE trying to load the video.
-        // Completed invitations cannot replay the film.
-
         const statusResponse = await fetch(
           REVIEW_STATUS_ENDPOINT,
           {
@@ -1277,6 +1361,10 @@ window.addEventListener(
 
         const statusResult =
           await readResponse(statusResponse);
+
+        if (statusResponse.ok && statusResult.success) {
+          setViewerName(statusResult.viewer_name);
+        }
 
         if (
           statusResponse.ok &&
@@ -1346,6 +1434,37 @@ completionRetryButton.addEventListener(
 );
 
 
+// RATING BUTTONS
+
+ratingOptions.addEventListener("click", function(event) {
+
+  const selectedButton = event.target.closest("[data-rating]");
+
+  if (!selectedButton) return;
+
+  selectedRating = Number(selectedButton.dataset.rating);
+
+  ratingOptions.querySelectorAll(".rating-option").forEach(
+    function(button) {
+
+      const isSelected =
+        button === selectedButton;
+
+      button.classList.toggle("selected", isSelected);
+      button.setAttribute(
+        "aria-pressed",
+        isSelected ? "true" : "false"
+      );
+
+    }
+  );
+
+  reviewMessage.textContent =
+    "You selected a rating of " + selectedRating + " out of 10.";
+
+});
+
+
 // REVIEW SUBMIT BUTTON
 
 reviewSubmitButton.addEventListener(
@@ -1379,3 +1498,4 @@ otpInput.addEventListener(
 
 </body>
 </html>
+```
