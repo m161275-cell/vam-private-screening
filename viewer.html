@@ -719,7 +719,23 @@ let acceptanceInProgress = false;
 let playbackInProgress = false;
 
 let selectedRating = 0;
+// PLAYBACK AND COMPLETION TRACKING
 
+let vdoPlayer = null;
+
+let progressReady = false;
+let progressInterval = null;
+
+let restoreFinished = false;
+let savedPositionFromServer = 0;
+
+let savePromise = null;
+
+let completionConfirmed = false;
+let completionReporting = false;
+
+let reviewSubmissionInProgress = false;
+ 
 
 // DECLARATION TRANSLATIONS
 
