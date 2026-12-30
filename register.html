@@ -1166,9 +1166,12 @@ document.getElementById("registrationForm")
     formData.append("paymentProof", receipt);
 
     const response = await fetch(REGISTRATION_FUNCTION_URL, {
-      method: "POST",
-      body: formData
-    });
+  method: "POST",
+  headers: {
+    "apikey": SUPABASE_ANON_KEY
+  },
+  body: formData
+});
 
     const result = await response.json();
 
