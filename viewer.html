@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visual Art Movies - Private Screening</title>
- 
+
 <style>
 * { box-sizing: border-box; }
 
@@ -308,8 +307,16 @@ button:disabled {
   line-height: 1.7;
 }
 
+/* NAME AND EMAIL LABELS AND VALUES */
+
 .viewer-identity strong {
   color: #111;
+  font-weight: 800;
+}
+
+.viewer-identity span {
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 .terms-introduction {
@@ -871,8 +878,13 @@ function renderDeclaration(language) {
   document.getElementById("termsSubheading").textContent =
     translation.subheading;
 
-  termsViewerName.textContent = currentViewerName;
-  termsViewerEmail.textContent = currentViewerEmail;
+  // DISPLAY NAME AND EMAIL IN BOLD CAPITAL LETTERS
+
+  termsViewerName.textContent =
+    currentViewerName.toLocaleUpperCase();
+
+  termsViewerEmail.textContent =
+    currentViewerEmail.toLocaleUpperCase();
 
   const identityLabels =
     document.querySelectorAll("#viewerIdentity strong");
@@ -880,10 +892,12 @@ function renderDeclaration(language) {
   identityLabels[0].textContent = translation.name;
   identityLabels[1].textContent = translation.email;
 
+  // DISPLAY NAME AND EMAIL IN CAPITAL LETTERS IN THE INTRODUCTION
+
   termsIntroduction.textContent =
     translation.introduction
-      .replace("{name}", currentViewerName)
-      .replace("{email}", currentViewerEmail);
+      .replace("{name}", currentViewerName.toLocaleUpperCase())
+      .replace("{email}", currentViewerEmail.toLocaleUpperCase());
 
   termsList.replaceChildren();
 
