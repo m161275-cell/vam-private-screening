@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,17 +37,32 @@ p {
   line-height: 1.5;
 }
 
-input {
+input, textarea, select {
   width: 100%;
   max-width: 400px;
   padding: 14px;
-  margin: 15px auto;
+  margin: 12px auto;
   display: block;
-  font-size: 22px;
-  text-align: center;
-  letter-spacing: 6px;
+  font-size: 16px;
   border: 1px solid #ccc;
   border-radius: 5px;
+}
+
+input {
+  text-align: center;
+  letter-spacing: 6px;
+  font-size: 22px;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+  text-align: left;
+  letter-spacing: normal;
+}
+
+select {
+  text-align: center;
 }
 
 button {
@@ -60,6 +75,7 @@ button {
   border-radius: 5px;
   font-size: 16px;
   cursor: pointer;
+  margin: 5px auto;
 }
 
 button:disabled {
@@ -103,6 +119,38 @@ button:disabled {
   display: none;
   margin: 15px auto;
 }
+
+#reviewSection {
+  display: none;
+  margin-top: 25px;
+  padding: 22px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+#reviewMessage {
+  margin-top: 15px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+
+.review-note {
+  font-size: 13px;
+  color: #777;
+}
+
+#reviewSubmitButton {
+  margin-top: 15px;
+}
+
 </style>
 
 <script src="https://player.vdocipher.com/v2/api.js"></script>
@@ -155,6 +203,74 @@ button:disabled {
     </button>
   </div>
 
+  <!-- POST-SCREENING REVIEW SECTION -->
+
+  <div id="reviewSection">
+
+    <h3>Thank You for Watching</h3>
+
+    <p>
+      Your screening has been completed successfully.
+      We would appreciate your feedback.
+    </p>
+
+    <div id="reviewForm">
+
+      <label class="review-label" for="reviewerName">
+        Your Display Name
+      </label>
+
+      <input
+        id="reviewerName"
+        type="text"
+        maxlength="100"
+        placeholder="Enter the name to display with your review"
+        autocomplete="name"
+      >
+
+      <label class="review-label" for="reviewRating">
+        Rate This Film (Required)
+      </label>
+
+      <select id="reviewRating">
+        <option value="">Select a rating</option>
+        <option value="10">10 - Excellent</option>
+        <option value="9">9 - Outstanding</option>
+        <option value="8">8 - Very Good</option>
+        <option value="7">7 - Good</option>
+        <option value="6">6 - Above Average</option>
+        <option value="5">5 - Average</option>
+        <option value="4">4 - Below Average</option>
+        <option value="3">3 - Poor</option>
+        <option value="2">2 - Very Poor</option>
+        <option value="1">1 - Very Bad</option>
+      </select>
+
+      <label class="review-label" for="reviewText">
+        Your Review (Optional)
+      </label>
+
+      <textarea
+        id="reviewText"
+        maxlength="3000"
+        placeholder="Share your thoughts about the film..."
+      ></textarea>
+
+      <p class="review-note">
+        Your review will be checked by Visual Art Movies
+        before it is published.
+      </p>
+
+      <button id="reviewSubmitButton" type="button">
+        Submit Rating and Review
+      </button>
+
+    </div>
+
+    <p id="reviewMessage" role="status" aria-live="polite"></p>
+
+  </div>
+
 </div>
 
 <script>
@@ -175,6 +291,12 @@ const PLAYBACK_ENDPOINT =
 
 const PROGRESS_ENDPOINT =
   SUPABASE_URL + "/functions/v1/save-viewer-progress";
+
+const SUBMIT_REVIEW_ENDPOINT =
+  SUPABASE_URL + "/functions/v1/submit-screening-review";
+
+const REVIEW_STATUS_ENDPOINT =
+  SUPABASE_URL + "/functions/v1/get-viewer-review-status";
 
 const invitationToken =
   new URLSearchParams(window.location.search).get("invite");
@@ -210,6 +332,27 @@ const videoPlayer =
 const completionRetryButton =
   document.getElementById("completionRetryButton");
 
+const reviewSection =
+  document.getElementById("reviewSection");
+
+const reviewForm =
+  document.getElementById("reviewForm");
+
+const reviewerNameInput =
+  document.getElementById("reviewerName");
+
+const reviewRatingInput =
+  document.getElementById("reviewRating");
+
+const reviewTextInput =
+  document.getElementById("reviewText");
+
+const reviewSubmitButton =
+  document.getElementById("reviewSubmitButton");
+
+const reviewMessage =
+  document.getElementById("reviewMessage");
+
 
 // PLAYER STATE
 
@@ -223,6 +366,8 @@ let savedPositionFromServer = 0;
 let savePromise = null;
 let completionConfirmed = false;
 let completionReporting = false;
+
+let reviewSubmissionInProgress = false;
 
 
 // REQUEST HEADERS
@@ -270,6 +415,83 @@ function stopProgressTracking() {
 }
 
 
+// CHECK REVIEW STATUS
+
+async function checkReviewStatus(viewerSession) {
+
+  try {
+
+    const response = await fetch(
+      REVIEW_STATUS_ENDPOINT,
+      {
+        method: "POST",
+        headers: requestHeaders(),
+        body: JSON.stringify({
+          viewer_session: viewerSession
+        })
+      }
+    );
+
+    const result = await readResponse(response);
+
+    if (!response.ok || !result.success) {
+      reviewMessage.textContent =
+        "Unable to check your review status. Please refresh the page to try again.";
+      return;
+    }
+
+    if (!result.completed) {
+      reviewSection.style.display = "none";
+      return;
+    }
+
+    completionConfirmed = true;
+
+    showCompletedScreen();
+
+    if (result.review_submitted) {
+
+      reviewForm.style.display = "none";
+
+      if (result.review_status === "pending") {
+
+        reviewMessage.textContent =
+          "Your rating and review have been submitted successfully. " +
+          "They are waiting for administrator approval.";
+
+      } else if (result.review_status === "approved") {
+
+        reviewMessage.textContent =
+          "Your rating and review have been approved. Thank you for your feedback.";
+
+      } else if (result.review_status === "rejected") {
+
+        reviewMessage.textContent =
+          "Your submitted review was not approved for publication.";
+
+      }
+
+    } else {
+
+      reviewForm.style.display = "block";
+
+      reviewMessage.textContent =
+        "Please submit your rating and optional review.";
+
+    }
+
+  } catch (error) {
+
+    console.error("Review status error:", error);
+
+    reviewMessage.textContent =
+      "Unable to contact the review server. Please refresh the page.";
+
+  }
+
+}
+
+
 // SHOW COMPLETION MESSAGE
 
 function showCompletedScreen() {
@@ -290,6 +512,9 @@ function showCompletedScreen() {
 
   message.textContent =
     "Your screening has been completed and recorded.";
+
+  reviewSection.style.display = "block";
+
 }
 
 
@@ -366,7 +591,6 @@ function restoreVideoPosition() {
 
 
 // SAVE VIEWING PROGRESS
-// The second argument is true only when the video ends.
 
 async function saveProgress(keepAlive = false, videoEnded = false) {
 
@@ -377,8 +601,6 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
   if (!vdoPlayer || !progressReady) {
     return null;
   }
-
-  // Wait for an existing request before sending completion.
 
   if (savePromise) {
 
@@ -535,6 +757,13 @@ async function reportVideoCompletion() {
 
       showCompletedScreen();
 
+      const viewerSession =
+        localStorage.getItem(SESSION_STORAGE_KEY);
+
+      if (viewerSession) {
+        await checkReviewStatus(viewerSession);
+      }
+
     } else {
 
       playerStatus.textContent =
@@ -611,8 +840,6 @@ async function connectPlayer(savedPosition) {
 
       }
     );
-
-    // IMPORTANT: SEND FINAL COMPLETION SIGNAL.
 
     vdoPlayer.video.addEventListener(
       "ended",
@@ -756,6 +983,147 @@ async function loadPlayback(viewerSession) {
 }
 
 
+// SUBMIT VIEWER REVIEW
+
+async function submitReview() {
+
+  if (reviewSubmissionInProgress) return;
+
+  const reviewerName =
+    reviewerNameInput.value.trim();
+
+  const rating =
+    Number(reviewRatingInput.value);
+
+  const reviewText =
+    reviewTextInput.value.trim();
+
+  if (!completionConfirmed) {
+
+    reviewMessage.textContent =
+      "You can submit a review only after completing the film.";
+
+    return;
+  }
+
+  if (!reviewerName || reviewerName.length > 100) {
+
+    reviewMessage.textContent =
+      "Please enter a display name of up to 100 characters.";
+
+    return;
+  }
+
+  if (
+    !Number.isInteger(rating) ||
+    rating < 1 ||
+    rating > 10
+  ) {
+
+    reviewMessage.textContent =
+      "Please select a rating between 1 and 10.";
+
+    return;
+  }
+
+  if (reviewText.length > 3000) {
+
+    reviewMessage.textContent =
+      "Your review must be 3000 characters or fewer.";
+
+    return;
+  }
+
+  const viewerSession =
+    localStorage.getItem(SESSION_STORAGE_KEY);
+
+  if (!viewerSession) {
+
+    reviewMessage.textContent =
+      "Your secure viewing session could not be found. " +
+      "Please use the original browser and device.";
+
+    return;
+  }
+
+  reviewSubmissionInProgress = true;
+  reviewSubmitButton.disabled = true;
+
+  reviewMessage.textContent =
+    "Submitting your rating and review. Please wait...";
+
+  try {
+
+    const response = await fetch(
+      SUBMIT_REVIEW_ENDPOINT,
+      {
+        method: "POST",
+        headers: requestHeaders(),
+        body: JSON.stringify({
+          viewer_session: viewerSession,
+          reviewer_name: reviewerName,
+          rating: rating,
+          review_text: reviewText
+        })
+      }
+    );
+
+    const result = await readResponse(response);
+
+    if (!response.ok) {
+
+      if (response.status === 409) {
+
+        reviewMessage.textContent =
+          "A review has already been submitted for this invitation.";
+
+        reviewForm.style.display = "none";
+
+      } else {
+
+        reviewMessage.textContent =
+          "REVIEW SUBMISSION ERROR: HTTP " +
+          response.status +
+          "\n\n" +
+          (result.error || "Unable to submit your review.");
+
+      }
+
+      return;
+    }
+
+    if (result.success) {
+
+      reviewForm.style.display = "none";
+
+      reviewMessage.textContent =
+        "Thank you! Your rating and review have been submitted successfully. " +
+        "They are now waiting for administrator approval.";
+
+    } else {
+
+      reviewMessage.textContent =
+        result.error || "Unable to submit your review.";
+
+    }
+
+  } catch (error) {
+
+    console.error("Review submission error:", error);
+
+    reviewMessage.textContent =
+      "Connection problem. Please try again.";
+
+  } finally {
+
+    reviewSubmissionInProgress = false;
+    reviewSubmitButton.disabled = false;
+
+  }
+
+}
+
+
 // VERIFY OTP
 
 async function verifyOTP() {
@@ -893,6 +1261,41 @@ window.addEventListener(
         message.textContent =
           "Restoring your secure viewing session...";
 
+        // Check completion BEFORE trying to load the video.
+        // Completed invitations cannot replay the film.
+
+        const statusResponse = await fetch(
+          REVIEW_STATUS_ENDPOINT,
+          {
+            method: "POST",
+            headers: requestHeaders(),
+            body: JSON.stringify({
+              viewer_session: savedSession
+            })
+          }
+        );
+
+        const statusResult =
+          await readResponse(statusResponse);
+
+        if (
+          statusResponse.ok &&
+          statusResult.success &&
+          statusResult.completed
+        ) {
+
+          hideVerification();
+
+          playerSection.style.display = "block";
+
+          showCompletedScreen();
+
+          await checkReviewStatus(savedSession);
+
+          return;
+
+        }
+
         await loadPlayback(savedSession);
 
       }
@@ -900,7 +1303,8 @@ window.addEventListener(
     } catch (error) {
 
       message.textContent =
-        "Browser storage is unavailable. Please enable local storage.";
+        "Unable to restore your secure viewing session. " +
+        "Please refresh the page.";
 
     }
 
@@ -942,6 +1346,14 @@ completionRetryButton.addEventListener(
 );
 
 
+// REVIEW SUBMIT BUTTON
+
+reviewSubmitButton.addEventListener(
+  "click",
+  submitReview
+);
+
+
 // VERIFY BUTTON
 
 verifyButton.addEventListener(
@@ -967,4 +1379,3 @@ otpInput.addEventListener(
 
 </body>
 </html>
-```
