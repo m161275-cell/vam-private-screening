@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,6 +28,28 @@ body {
   border-radius: 10px;
   text-align: center;
   box-shadow: 0 3px 15px rgba(0,0,0,.1);
+}
+
+
+/* VISUAL ART MOVIES LOGO */
+.brand-logo-wrap {
+  display: block;
+  width: 100%;
+  margin: 0 auto 18px;
+  padding: 14px 10px;
+  background: #000000;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.brand-logo {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  max-height: 150px;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
 }
 
 h2 { margin-bottom: 8px; }
@@ -206,6 +229,14 @@ button:disabled {
 <body>
 
 <div class="container">
+
+  <div class="brand-logo-wrap">
+    <img
+      class="brand-logo"
+      src="vam-logo.png"
+      alt="Visual Art Movies logo"
+    >
+  </div>
 
   <h2>VISUAL ART MOVIES</h2>
   <p>Private Film Screening</p>
@@ -483,7 +514,7 @@ function stopProgressTracking() {
 function setViewerName(name) {
 
   const cleanName = typeof name === "string"
-    ? name.trim().toUpperCase()
+    ? name.trim()
     : "";
 
   if (!cleanName) return;
@@ -1052,15 +1083,11 @@ message.textContent =
   (result.viewer_name || "VIEWER").toUpperCase() +
   ". ENJOY THE SCREENING.";
 
-  } catch (error) {
-
-    console.error("Playback loading error:", error);
-
     playerStatus.textContent =
-      "Unable to start video playback.";
+      "Connection problem.";
 
     message.textContent =
-      "Unable to contact the playback server.\\n" +
+      "Unable to contact the playback server.\n" +
       (error.message || "Please try again.");
 
   } finally {
