@@ -7,7 +7,7 @@
 
 <style>
 * { box-sizing: border-box; }
- 
+
 body {
   font-family: Arial, sans-serif;
   background: #f4f4f4;
@@ -559,11 +559,11 @@ button:disabled {
       >සිංහල</button>
 
     </div>
-<div class="viewer-identity" id="viewerIdentity">
-  <div><strong>Name:</strong> <span id="termsViewerName"></span></div>
-  <div><strong>Email:</strong> <span id="termsViewerEmail"></span></div>
-</div>
-   
+
+    <div class="viewer-identity" id="viewerIdentity">
+      <div><strong>Name:</strong> <span id="termsViewerName"></span></div>
+      <div><strong>Email:</strong> <span id="termsViewerEmail"></span></div>
+    </div>
 
     <p class="terms-introduction" id="termsIntroduction"></p>
 
@@ -719,23 +719,7 @@ let acceptanceInProgress = false;
 let playbackInProgress = false;
 
 let selectedRating = 0;
-// PLAYBACK AND COMPLETION TRACKING
 
-let vdoPlayer = null;
-
-let progressReady = false;
-let progressInterval = null;
-
-let restoreFinished = false;
-let savedPositionFromServer = 0;
-
-let savePromise = null;
-
-let completionConfirmed = false;
-let completionReporting = false;
-
-let reviewSubmissionInProgress = false;
- 
 
 // DECLARATION TRANSLATIONS
 
@@ -1165,7 +1149,7 @@ function stopProgressTracking() {
 function setViewerName(name) {
 
   const cleanName = typeof name === "string"
-    ? name.trim().toLocaleUpperCase()
+    ? name.trim()
     : "";
 
   if (!cleanName) return;
@@ -1178,6 +1162,7 @@ function setViewerName(name) {
   }
 
 }
+
 
 // CHECK REVIEW STATUS
 
