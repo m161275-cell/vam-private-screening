@@ -1376,39 +1376,52 @@ window.addEventListener(
         message.textContent =
           "Restoring your secure viewing session...";
 
-        const statusResponse = await fetch(
-          REVIEW_STATUS_ENDPOINT,
-          {
-            method: "POST",
-            headers: requestHeaders(),
-            body: JSON.stringify({
-              viewer_session: savedSession
-            })
+        // Check completion status separately. If this optional request
+        // has a network problem, still try to restore video playback.
+        try {
+
+          const statusResponse = await fetch(
+            REVIEW_STATUS_ENDPOINT,
+            {
+              method: "POST",
+              headers: requestHeaders(),
+              body: JSON.stringify({
+                viewer_session: savedSession
+              })
+            }
+          );
+
+          const statusResult =
+            await readResponse(statusResponse);
+
+          if (statusResponse.ok && statusResult.success) {
+            setViewerName(statusResult.viewer_name);
           }
-        );
 
-        const statusResult =
-          await readResponse(statusResponse);
+          if (
+            statusResponse.ok &&
+            statusResult.success &&
+            statusResult.completed
+          ) {
 
-        if (statusResponse.ok && statusResult.success) {
-          setViewerName(statusResult.viewer_name);
-        }
+            hideVerification();
 
-        if (
-          statusResponse.ok &&
-          statusResult.success &&
-          statusResult.completed
-        ) {
+            playerSection.style.display = "block";
 
-          hideVerification();
+            showCompletedScreen();
 
-          playerSection.style.display = "block";
+            await checkReviewStatus(savedSession);
 
-          showCompletedScreen();
+            return;
 
-          await checkReviewStatus(savedSession);
+          }
 
-          return;
+        } catch (statusError) {
+
+          console.warn(
+            "Review-status check failed; attempting playback restoration.",
+            statusError
+          );
 
         }
 
