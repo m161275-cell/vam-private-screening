@@ -1049,12 +1049,10 @@ async function loadPlayback(viewerSession) {
     playerStatus.textContent =
       "Loading your secure film...";
 
-    message.textContent =
-      "Welcome, " +
-      (result.viewer_name || "Viewer") +
-      ". Enjoy the screening.";
-
-  } catch (error) {
+   message.textContent =
+  "WELCOME, " +
+  (result.viewer_name || "VIEWER").toUpperCase() +
+  ". ENJOY THE SCREENING.";
 
     playerStatus.textContent =
       "Connection problem.";
