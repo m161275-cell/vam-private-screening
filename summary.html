@@ -266,15 +266,17 @@ tr:hover td {
         <option value="">All Countries</option>
       </select>
     </div>
-<div class="filter-group">
-  <label for="statusFilter">FILTER BY STATUS</label>
-  <select id="statusFilter" onchange="applyFilters()">
-    <option value="">All Statuses</option>
-    <option value="Link Shared">Link Shared</option>
-    <option value="Pending">Pending</option>
-    <option value="Rejected">Rejected</option>
-  </select>
-</div>
+
+    <div class="filter-group">
+      <label for="statusFilter">FILTER BY STATUS</label>
+      <select id="statusFilter" onchange="applyFilters()">
+        <option value="">All Statuses</option>
+        <option value="Link Shared">Link Shared</option>
+        <option value="Pending">Pending</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+    </div>
+
     <div class="filter-group">
       <label for="ratingFilter">FILTER BY RATING</label>
       <select id="ratingFilter" onchange="applyFilters()">
@@ -493,6 +495,7 @@ function applyFilters() {
   const status = document.getElementById("statusFilter").value;
 
   filteredRecords = allRecords.filter(record => {
+
     const countryMatch =
       !country || record.country === country;
 
@@ -502,32 +505,15 @@ function applyFilters() {
     let ratingMatch = true;
 
     if (rating === "no_rating") {
-      ratingMatch = record.rating === null ||
-                    record.rating === undefined;
+      ratingMatch =
+        record.rating === null ||
+        record.rating === undefined;
     } else if (rating !== "") {
-      ratingMatch = Number(record.rating) === Number(rating);
+      ratingMatch =
+        Number(record.rating) === Number(rating);
     }
 
     return countryMatch && ratingMatch && statusMatch;
-  });
-
-  renderTable();
-}
-
-  filteredRecords = allRecords.filter(record => {
-    const countryMatch =
-      !country || record.country === country;
-
-    let ratingMatch = true;
-
-    if (rating === "no_rating") {
-      ratingMatch = record.rating === null ||
-                    record.rating === undefined;
-    } else if (rating !== "") {
-      ratingMatch = Number(record.rating) === Number(rating);
-    }
-
-    return countryMatch && ratingMatch;
   });
 
   renderTable();
@@ -546,11 +532,13 @@ function renderTable() {
   }
 
   tbody.innerHTML = filteredRecords.map((record, index) => {
-    const rating = record.rating !== null &&
-                   record.rating !== undefined
-      ? '<span class="rating">' +
-        escapeHTML(record.rating) + ' / 10</span>'
-      : "—";
+
+    const rating =
+      record.rating !== null &&
+      record.rating !== undefined
+        ? '<span class="rating">' +
+          escapeHTML(record.rating) + ' / 10</span>'
+        : "—";
 
     const reviewStatus = record.review_status
       ? '<span class="review-status">Review: ' +
@@ -585,6 +573,7 @@ function resetFilters() {
   document.getElementById("countryFilter").value = "";
   document.getElementById("ratingFilter").value = "";
   document.getElementById("statusFilter").value = "";
+
   applyFilters();
 }
 
