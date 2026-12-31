@@ -718,7 +718,21 @@ let currentViewerEmail = "";
 let acceptanceInProgress = false;
 let playbackInProgress = false;
 
+// PLAYBACK AND COMPLETION STATE
+
 let selectedRating = 0;
+
+let vdoPlayer = null;
+let progressReady = false;
+let progressInterval = null;
+let restoreFinished = false;
+let savedPositionFromServer = 0;
+
+let completionConfirmed = false;
+let completionReporting = false;
+let savePromise = null;
+
+let reviewSubmissionInProgress = false;
 
 
 // DECLARATION TRANSLATIONS
