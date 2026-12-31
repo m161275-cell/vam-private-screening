@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28,8 +29,6 @@ body {
   text-align: center;
   box-shadow: 0 3px 15px rgba(0,0,0,.1);
 }
-
-/* VISUAL ART MOVIES LOGO */
 
 .brand-logo-wrap {
   display: block;
@@ -223,8 +222,6 @@ button:disabled {
   outline-offset: 2px;
 }
 
-/* DECLARATION MODAL */
-
 #termsModal {
   display: none;
   position: fixed;
@@ -306,8 +303,6 @@ button:disabled {
   overflow-wrap: anywhere;
   line-height: 1.7;
 }
-
-/* NAME AND EMAIL LABELS AND VALUES */
 
 .viewer-identity strong {
   color: #111;
@@ -400,11 +395,7 @@ button:disabled {
 <div class="container">
 
   <div class="brand-logo-wrap">
-    <img
-      class="brand-logo"
-      src="vam-logo.png"
-      alt="Visual Art Movies logo"
-    >
+    <img class="brand-logo" src="vam-logo.png" alt="Visual Art Movies logo">
   </div>
 
   <div id="verificationSection">
@@ -420,9 +411,7 @@ button:disabled {
       autocomplete="one-time-code"
     >
 
-    <button id="verifyButton" type="button">
-      Verify OTP
-    </button>
+    <button id="verifyButton" type="button">Verify OTP</button>
   </div>
 
   <p id="message" role="status" aria-live="polite"></p>
@@ -449,7 +438,6 @@ button:disabled {
   </div>
 
   <div id="reviewSection">
-
     <h3>Thank You for Watching</h3>
 
     <p>
@@ -517,11 +505,9 @@ button:disabled {
     </div>
 
     <p id="reviewMessage" role="status" aria-live="polite"></p>
-
   </div>
 
 </div>
-
 
 <!-- COMPULSORY VIEWER DECLARATION -->
 
@@ -540,23 +526,9 @@ button:disabled {
 
     <div class="language-buttons">
 
-      <button
-        type="button"
-        class="language-button active"
-        data-language="en"
-      >English</button>
-
-      <button
-        type="button"
-        class="language-button"
-        data-language="ta"
-      >தமிழ்</button>
-
-      <button
-        type="button"
-        class="language-button"
-        data-language="si"
-      >සිංහල</button>
+      <button type="button" class="language-button active" data-language="en">English</button>
+      <button type="button" class="language-button" data-language="ta">தமிழ்</button>
+      <button type="button" class="language-button" data-language="si">සිංහල</button>
 
     </div>
 
@@ -571,21 +543,14 @@ button:disabled {
 
     <div class="terms-confirmation" id="termsConfirmation"></div>
 
-    <button
-      id="acceptTermsButton"
-      class="terms-accept-button"
-      type="button"
-    >
+    <button id="acceptTermsButton" class="terms-accept-button" type="button">
       I AGREE &amp; ACCEPT
     </button>
 
-    <p id="termsStatus" class="terms-status"
-       role="status" aria-live="polite"></p>
+    <p id="termsStatus" class="terms-status" role="status" aria-live="polite"></p>
 
   </div>
-
 </div>
-
 
 <script>
 
@@ -630,86 +595,39 @@ const SESSION_STORAGE_KEY = invitationToken
 
 // PAGE ELEMENTS
 
-const verificationSection =
-  document.getElementById("verificationSection");
-
-const otpInput =
-  document.getElementById("otp");
-
-const verifyButton =
-  document.getElementById("verifyButton");
-
-const message =
-  document.getElementById("message");
-
-const playerSection =
-  document.getElementById("playerSection");
-
-const playerStatus =
-  document.getElementById("playerStatus");
-
-const videoPlayer =
-  document.getElementById("videoPlayer");
-
-const completionRetryButton =
-  document.getElementById("completionRetryButton");
-
-const reviewSection =
-  document.getElementById("reviewSection");
-
-const reviewForm =
-  document.getElementById("reviewForm");
-
-const reviewerNameInput =
-  document.getElementById("reviewerName");
-
-const ratingOptions =
-  document.getElementById("ratingOptions");
-
-const welcomeBanner =
-  document.getElementById("welcomeBanner");
-
-const welcomeName =
-  document.getElementById("welcomeName");
-
-const reviewTextInput =
-  document.getElementById("reviewText");
-
-const reviewSubmitButton =
-  document.getElementById("reviewSubmitButton");
-
-const reviewMessage =
-  document.getElementById("reviewMessage");
+const verificationSection = document.getElementById("verificationSection");
+const otpInput = document.getElementById("otp");
+const verifyButton = document.getElementById("verifyButton");
+const message = document.getElementById("message");
+const playerSection = document.getElementById("playerSection");
+const playerStatus = document.getElementById("playerStatus");
+const videoPlayer = document.getElementById("videoPlayer");
+const completionRetryButton = document.getElementById("completionRetryButton");
+const reviewSection = document.getElementById("reviewSection");
+const reviewForm = document.getElementById("reviewForm");
+const reviewerNameInput = document.getElementById("reviewerName");
+const ratingOptions = document.getElementById("ratingOptions");
+const welcomeBanner = document.getElementById("welcomeBanner");
+const welcomeName = document.getElementById("welcomeName");
+const reviewTextInput = document.getElementById("reviewText");
+const reviewSubmitButton = document.getElementById("reviewSubmitButton");
+const reviewMessage = document.getElementById("reviewMessage");
 
 
 // DECLARATION ELEMENTS
 
-const termsModal =
-  document.getElementById("termsModal");
+const termsModal = document.getElementById("termsModal");
+const termsViewerName = document.getElementById("termsViewerName");
+const termsViewerEmail = document.getElementById("termsViewerEmail");
+const termsIntroduction = document.getElementById("termsIntroduction");
+const termsList = document.getElementById("termsList");
+const termsConfirmation = document.getElementById("termsConfirmation");
+const acceptTermsButton = document.getElementById("acceptTermsButton");
+const termsStatus = document.getElementById("termsStatus");
+const languageButtons = document.querySelectorAll(".language-button");
 
-const termsViewerName =
-  document.getElementById("termsViewerName");
 
-const termsViewerEmail =
-  document.getElementById("termsViewerEmail");
-
-const termsIntroduction =
-  document.getElementById("termsIntroduction");
-
-const termsList =
-  document.getElementById("termsList");
-
-const termsConfirmation =
-  document.getElementById("termsConfirmation");
-
-const acceptTermsButton =
-  document.getElementById("acceptTermsButton");
-
-const termsStatus =
-  document.getElementById("termsStatus");
-
-const languageButtons =
-  document.querySelectorAll(".language-button");
+// STATE VARIABLES — EACH DECLARED ONLY ONCE
 
 let selectedLanguage = "en";
 let currentViewerSession = null;
@@ -718,23 +636,9 @@ let currentViewerEmail = "";
 let acceptanceInProgress = false;
 let playbackInProgress = false;
 
-// PLAYBACK AND COMPLETION STATE
-
 let selectedRating = 0;
 
 let vdoPlayer = null;
-let progressReady = false;
-let progressInterval = null;
-let restoreFinished = false;
-let savedPositionFromServer = 0;
-
-let completionConfirmed = false;
-let completionReporting = false;
-let savePromise = null;
-
-let reviewSubmissionInProgress = false;
-
-
 let progressReady = false;
 let progressInterval = null;
 let restoreFinished = false;
@@ -784,16 +688,11 @@ const declarationTranslations = {
       "By clicking “I AGREE & ACCEPT”, I confirm that I have read, understood and voluntarily accepted this declaration.",
 
     acceptButton: "I AGREE & ACCEPT",
-
     accepting: "Recording your acceptance. Please wait...",
-
     success: "Acceptance recorded successfully.",
-
     error: "Your acceptance could not be recorded. Please try again.",
-
     identityError: "Viewer identity could not be verified. Please refresh the page or contact Visual Art Movies."
   },
-
 
   ta: {
     heading: "பார்வையாளர் உறுதிமொழி",
@@ -828,21 +727,15 @@ const declarationTranslations = {
       "“நான் ஏற்றுக்கொள்கிறேன்” என்பதை அழுத்துவதன் மூலம், இந்த உறுதிமொழியை வாசித்து, புரிந்துகொண்டு, எனது சொந்த விருப்பத்தின் பேரில் ஏற்றுக்கொள்கிறேன் என்பதை உறுதிப்படுத்துகிறேன்.",
 
     acceptButton: "நான் ஏற்றுக்கொள்கிறேன்",
-
     accepting: "உங்களது ஏற்றுக்கொள்ளல் பதிவு செய்யப்படுகிறது. காத்திருக்கவும்...",
-
     success: "உங்களது ஏற்றுக்கொள்ளல் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.",
-
     error: "உங்களது ஏற்றுக்கொள்ளலைப் பதிவு செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
-
     identityError: "பார்வையாளரின் அடையாளத்தைச் சரிபார்க்க முடியவில்லை. பக்கத்தை மீள்பதிவேற்றவும் அல்லது விஷுவல் ஆர்ட் மூவீஸைத் தொடர்புகொள்ளவும்."
   },
-
 
   si: {
     heading: "නරඹන්නාගේ ප්‍රකාශය",
     subheading: "Visual Art Movies - පෞද්ගලික චිත්‍රපට දර්ශනය",
-
     name: "නම:",
     email: "විද්‍යුත් තැපෑල:",
 
@@ -873,20 +766,16 @@ const declarationTranslations = {
       "“මම එකඟ වෙමි සහ පිළිගනිමි” යන බොත්තම ක්ලික් කිරීමෙන්, මෙම ප්‍රකාශය මා කියවා, අවබෝධ කරගෙන, මාගේ ස්වේච්ඡා කැමැත්තෙන් පිළිගත් බව තහවුරු කරමි.",
 
     acceptButton: "මම එකඟ වෙමි සහ පිළිගනිමි",
-
     accepting: "ඔබගේ පිළිගැනීම සටහන් කරමින් පවතී. කරුණාකර රැඳී සිටින්න...",
-
     success: "ඔබගේ පිළිගැනීම සාර්ථකව සටහන් කර ඇත.",
-
     error: "ඔබගේ පිළිගැනීම සටහන් කිරීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.",
-
     identityError: "නරඹන්නාගේ අනන්‍යතාව තහවුරු කළ නොහැක. පිටුව නැවත පූරණය කරන්න හෝ Visual Art Movies අමතන්න."
   }
 
 };
 
 
-// RENDER DECLARATION IN SELECTED LANGUAGE
+// RENDER DECLARATION
 
 function renderDeclaration(language) {
 
@@ -895,7 +784,6 @@ function renderDeclaration(language) {
     declarationTranslations.en;
 
   selectedLanguage = language;
-
   document.documentElement.lang = language;
 
   document.getElementById("termsHeading").textContent =
@@ -903,8 +791,6 @@ function renderDeclaration(language) {
 
   document.getElementById("termsSubheading").textContent =
     translation.subheading;
-
-  // DISPLAY NAME AND EMAIL IN BOLD CAPITAL LETTERS
 
   termsViewerName.textContent =
     currentViewerName.toLocaleUpperCase();
@@ -918,8 +804,6 @@ function renderDeclaration(language) {
   identityLabels[0].textContent = translation.name;
   identityLabels[1].textContent = translation.email;
 
-  // DISPLAY NAME AND EMAIL IN CAPITAL LETTERS IN THE INTRODUCTION
-
   termsIntroduction.textContent =
     translation.introduction
       .replace("{name}", currentViewerName.toLocaleUpperCase())
@@ -928,12 +812,9 @@ function renderDeclaration(language) {
   termsList.replaceChildren();
 
   translation.terms.forEach(function(term) {
-
     const item = document.createElement("li");
     item.textContent = term;
-
     termsList.appendChild(item);
-
   });
 
   termsConfirmation.textContent =
@@ -945,19 +826,10 @@ function renderDeclaration(language) {
   termsStatus.textContent = "";
 
   languageButtons.forEach(function(button) {
-
-    const active =
-      button.dataset.language === language;
-
+    const active = button.dataset.language === language;
     button.classList.toggle("active", active);
-
-    button.setAttribute(
-      "aria-pressed",
-      active ? "true" : "false"
-    );
-
+    button.setAttribute("aria-pressed", active ? "true" : "false");
   });
-
 }
 
 
@@ -966,10 +838,8 @@ function renderDeclaration(language) {
 function showDeclaration(viewerSession, viewerName, viewerEmail) {
 
   if (!viewerSession || !viewerName || !viewerEmail) {
-
     message.textContent =
       declarationTranslations.en.identityError;
-
     return;
   }
 
@@ -978,46 +848,67 @@ function showDeclaration(viewerSession, viewerName, viewerEmail) {
   currentViewerEmail = viewerEmail;
 
   setViewerName(viewerName);
-
   hideVerification();
 
   playerSection.style.display = "none";
   reviewSection.style.display = "none";
-
   videoPlayer.src = "about:blank";
 
   renderDeclaration(selectedLanguage);
-
   termsModal.classList.add("visible");
-
   acceptTermsButton.disabled = false;
 
   message.textContent =
     "Please read and accept the viewer declaration to continue.";
-
 }
 
 
-// HIDE DECLARATION AFTER SUCCESSFUL ACCEPTANCE
-
 function hideDeclaration() {
-
   termsModal.classList.remove("visible");
-
 }
 
 
 // LANGUAGE BUTTONS
 
 languageButtons.forEach(function(button) {
-
   button.addEventListener("click", function() {
-
     renderDeclaration(button.dataset.language);
-
   });
-
 });
+
+
+// REQUEST HEADERS
+
+function requestHeaders() {
+  return {
+    "Content-Type": "application/json",
+    "apikey": SUPABASE_KEY,
+    "Accept": "application/json"
+  };
+}
+
+
+// READ SERVER RESPONSE
+
+async function readResponse(response) {
+
+  const responseText = await response.text();
+
+  try {
+    return JSON.parse(responseText);
+  } catch {
+    return {
+      error: responseText || "Empty server response"
+    };
+  }
+}
+
+
+// HIDE OTP FORM
+
+function hideVerification() {
+  verificationSection.style.display = "none";
+}
 
 
 // RECORD VIEWER ACCEPTANCE
@@ -1027,10 +918,8 @@ async function acceptDeclaration() {
   if (acceptanceInProgress) return;
 
   if (!currentViewerSession) {
-
     termsStatus.textContent =
       declarationTranslations[selectedLanguage].identityError;
-
     return;
   }
 
@@ -1038,11 +927,8 @@ async function acceptDeclaration() {
     declarationTranslations[selectedLanguage];
 
   acceptanceInProgress = true;
-
   acceptTermsButton.disabled = true;
-
-  termsStatus.textContent =
-    translation.accepting;
+  termsStatus.textContent = translation.accepting;
 
   try {
 
@@ -1062,25 +948,18 @@ async function acceptDeclaration() {
     const result = await readResponse(response);
 
     if (!response.ok || !result.success) {
-
       termsStatus.textContent =
         result.error || translation.error;
 
       acceptTermsButton.disabled = false;
-
       return;
     }
 
-    termsStatus.textContent =
-      translation.success;
-
-    // Acceptance is now recorded by the server.
-    // Only now may playback be loaded.
+    termsStatus.textContent = translation.success;
 
     const sessionToLoad = currentViewerSession;
 
     hideDeclaration();
-
     message.textContent = "";
 
     await loadPlayback(sessionToLoad);
@@ -1089,69 +968,16 @@ async function acceptDeclaration() {
 
     console.error("Declaration acceptance error:", error);
 
-    termsStatus.textContent =
-      translation.error;
-
+    termsStatus.textContent = translation.error;
     acceptTermsButton.disabled = false;
 
   } finally {
-
     acceptanceInProgress = false;
-
   }
-
 }
 
 
-// ACCEPT BUTTON
-
-acceptTermsButton.addEventListener(
-  "click",
-  acceptDeclaration
-);
-
-
-// REQUEST HEADERS
-
-function requestHeaders() {
-
-  return {
-    "Content-Type": "application/json",
-    "apikey": SUPABASE_KEY,
-    "Accept": "application/json"
-  };
-
-}
-
-
-// READ SERVER RESPONSE
-
-async function readResponse(response) {
-
-  const responseText = await response.text();
-
-  try {
-
-    return JSON.parse(responseText);
-
-  } catch {
-
-    return {
-      error: responseText || "Empty server response"
-    };
-
-  }
-
-}
-
-
-// HIDE OTP FORM
-
-function hideVerification() {
-
-  verificationSection.style.display = "none";
-
-}
+acceptTermsButton.addEventListener("click", acceptDeclaration);
 
 
 // STOP PROGRESS TRACKING
@@ -1161,16 +987,13 @@ function stopProgressTracking() {
   progressReady = false;
 
   if (progressInterval) {
-
     clearInterval(progressInterval);
     progressInterval = null;
-
   }
-
 }
 
 
-// SHOW PERSONAL WELCOME MESSAGE AND PREFILL REVIEW NAME
+// SET VIEWER NAME
 
 function setViewerName(name) {
 
@@ -1186,7 +1009,6 @@ function setViewerName(name) {
   if (!reviewerNameInput.value.trim()) {
     reviewerNameInput.value = cleanName;
   }
-
 }
 
 
@@ -1210,25 +1032,19 @@ async function checkReviewStatus(viewerSession) {
     const result = await readResponse(response);
 
     if (!response.ok || !result.success) {
-
       reviewMessage.textContent =
         "Unable to check your review status. Please refresh the page to try again.";
-
       return;
-
     }
 
     setViewerName(result.viewer_name);
 
     if (!result.completed) {
-
       reviewSection.style.display = "none";
       return;
-
     }
 
     completionConfirmed = true;
-
     showCompletedScreen();
 
     if (result.review_submitted) {
@@ -1236,21 +1052,17 @@ async function checkReviewStatus(viewerSession) {
       reviewForm.style.display = "none";
 
       if (result.review_status === "pending") {
-
         reviewMessage.textContent =
           "Your rating and review have been submitted successfully. " +
           "They are waiting for administrator approval.";
 
       } else if (result.review_status === "approved") {
-
         reviewMessage.textContent =
           "Your rating and review have been approved. Thank you for your feedback.";
 
       } else if (result.review_status === "rejected") {
-
         reviewMessage.textContent =
           "Your submitted review was not approved for publication.";
-
       }
 
     } else {
@@ -1259,7 +1071,6 @@ async function checkReviewStatus(viewerSession) {
 
       reviewMessage.textContent =
         "Please submit your rating and optional review.";
-
     }
 
   } catch (error) {
@@ -1268,13 +1079,11 @@ async function checkReviewStatus(viewerSession) {
 
     reviewMessage.textContent =
       "Unable to contact the review server. Please refresh the page.";
-
   }
-
 }
 
 
-// SHOW COMPLETION MESSAGE
+// SHOW COMPLETION SCREEN
 
 function showCompletedScreen() {
 
@@ -1296,7 +1105,6 @@ function showCompletedScreen() {
     "Your screening has been completed and recorded.";
 
   reviewSection.style.display = "block";
-
 }
 
 
@@ -1313,23 +1121,18 @@ function waitForVdoAPI() {
       attempts++;
 
       if (window.VdoPlayer) {
-
         clearInterval(check);
         resolve();
-
       }
 
       if (attempts >= 100) {
-
         clearInterval(check);
         reject(new Error("VdoCipher player API did not load."));
-
       }
 
     }, 100);
 
   });
-
 }
 
 
@@ -1363,18 +1166,14 @@ function restoreVideoPosition() {
 
       playerStatus.textContent =
         "Your secure screening session is ready.";
-
     }
 
     restoreFinished = true;
     progressReady = true;
 
   } catch (error) {
-
     console.error("Position restoration error:", error);
-
   }
-
 }
 
 
@@ -1403,7 +1202,6 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
     }
 
     return await saveProgress(keepAlive, true);
-
   }
 
   let position;
@@ -1420,9 +1218,7 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
       !Number.isFinite(duration) ||
       duration <= 0
     ) {
-
       return null;
-
     }
 
     try {
@@ -1436,16 +1232,13 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
       }
 
     } catch (error) {
-
       console.warn("Coverage information unavailable:", error);
-
     }
 
   } catch (error) {
 
     console.warn("Unable to read video progress:", error);
     return null;
-
   }
 
   const viewerSession =
@@ -1486,7 +1279,6 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
           completed: false,
           error: result.error || "Progress save failed"
         };
-
       }
 
       return {
@@ -1504,7 +1296,6 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
         completed: false,
         error: error.message || "Connection error"
       };
-
     }
 
   })();
@@ -1512,17 +1303,12 @@ async function saveProgress(keepAlive = false, videoEnded = false) {
   savePromise = requestPromise;
 
   try {
-
     return await requestPromise;
-
   } finally {
-
     if (savePromise === requestPromise) {
       savePromise = null;
     }
-
   }
-
 }
 
 
@@ -1535,7 +1321,6 @@ async function reportVideoCompletion() {
   }
 
   completionReporting = true;
-
   completionRetryButton.style.display = "none";
 
   playerStatus.textContent =
@@ -1563,7 +1348,6 @@ async function reportVideoCompletion() {
         "your completion. Please retry.";
 
       completionRetryButton.style.display = "block";
-
     }
 
   } catch (error) {
@@ -1576,11 +1360,8 @@ async function reportVideoCompletion() {
     completionRetryButton.style.display = "block";
 
   } finally {
-
     completionReporting = false;
-
   }
-
 }
 
 
@@ -1618,18 +1399,15 @@ async function connectPlayer(savedPosition) {
 
         playerStatus.textContent =
           "Your secure screening is in progress.";
-
       }
     );
 
     vdoPlayer.video.addEventListener(
       "pause",
       function() {
-
         if (!completionConfirmed) {
           saveProgress();
         }
-
       }
     );
 
@@ -1648,11 +1426,9 @@ async function connectPlayer(savedPosition) {
 
     progressInterval = setInterval(
       function() {
-
         if (!completionConfirmed) {
           saveProgress();
         }
-
       },
       15000
     );
@@ -1663,14 +1439,11 @@ async function connectPlayer(savedPosition) {
 
     playerStatus.textContent =
       "Video is available, but progress tracking could not connect.";
-
   }
-
 }
 
 
 // LOAD VIDEO PLAYBACK
-// This function is called only after acceptance is confirmed.
 
 async function loadPlayback(viewerSession) {
 
@@ -1714,7 +1487,6 @@ async function loadPlayback(viewerSession) {
         (result.error || "Unknown server error.");
 
       return;
-
     }
 
     if (
@@ -1730,7 +1502,6 @@ async function loadPlayback(viewerSession) {
         JSON.stringify(result, null, 2);
 
       return;
-
     }
 
     setViewerName(result.viewer_name);
@@ -1749,9 +1520,7 @@ async function loadPlayback(viewerSession) {
     videoPlayer.addEventListener(
       "load",
       function() {
-
         connectPlayer(result.saved_position_seconds || 0);
-
       },
       { once: true }
     );
@@ -1773,11 +1542,8 @@ async function loadPlayback(viewerSession) {
       (error && error.message ? error.message : "");
 
   } finally {
-
     playbackInProgress = false;
-
   }
-
 }
 
 
@@ -1807,7 +1573,6 @@ async function checkAcceptanceAndContinue(viewerSession) {
         "Unable to verify your declaration status. Please refresh the page.";
 
       return;
-
     }
 
     setViewerName(result.viewer_name);
@@ -1815,11 +1580,9 @@ async function checkAcceptanceAndContinue(viewerSession) {
     currentViewerName = result.viewer_name || "";
     currentViewerEmail = result.viewer_email || "";
 
-    // Completed viewers must not be offered replay.
     if (result.status === "completed") {
 
       hideVerification();
-
       playerSection.style.display = "block";
 
       showCompletedScreen();
@@ -1827,7 +1590,6 @@ async function checkAcceptanceAndContinue(viewerSession) {
       await checkReviewStatus(viewerSession);
 
       return;
-
     }
 
     if (result.status === "expired") {
@@ -1836,21 +1598,17 @@ async function checkAcceptanceAndContinue(viewerSession) {
         "This invitation is no longer active.";
 
       return;
-
     }
 
     if (result.accepted === true) {
 
-      // Existing acceptance found. Continue without asking again.
       hideVerification();
 
       await loadPlayback(viewerSession);
 
       return;
-
     }
 
-    // No acceptance record exists. Show compulsory declaration.
     showDeclaration(
       viewerSession,
       result.viewer_name,
@@ -1863,9 +1621,7 @@ async function checkAcceptanceAndContinue(viewerSession) {
 
     message.textContent =
       "Unable to check your declaration status. Please refresh the page.";
-
   }
-
 }
 
 
@@ -1884,21 +1640,15 @@ async function submitReview() {
     reviewTextInput.value.trim();
 
   if (!completionConfirmed) {
-
     reviewMessage.textContent =
       "You can submit a review only after completing the film.";
-
     return;
-
   }
 
   if (!reviewerName || reviewerName.length > 100) {
-
     reviewMessage.textContent =
       "Please enter a display name of up to 100 characters.";
-
     return;
-
   }
 
   if (
@@ -1906,34 +1656,25 @@ async function submitReview() {
     rating < 1 ||
     rating > 10
   ) {
-
     reviewMessage.textContent =
       "Please select a rating between 1 and 10.";
-
     return;
-
   }
 
   if (reviewText.length > 3000) {
-
     reviewMessage.textContent =
       "Your review must be 3000 characters or fewer.";
-
     return;
-
   }
 
   const viewerSession =
     localStorage.getItem(SESSION_STORAGE_KEY);
 
   if (!viewerSession) {
-
     reviewMessage.textContent =
       "Your secure viewing session could not be found. " +
       "Please use the original browser and device.";
-
     return;
-
   }
 
   reviewSubmissionInProgress = true;
@@ -1976,11 +1717,9 @@ async function submitReview() {
           response.status +
           "\n\n" +
           (result.error || "Unable to submit your review.");
-
       }
 
       return;
-
     }
 
     if (result.success) {
@@ -1995,7 +1734,6 @@ async function submitReview() {
 
       reviewMessage.textContent =
         result.error || "Unable to submit your review.";
-
     }
 
   } catch (error) {
@@ -2009,9 +1747,7 @@ async function submitReview() {
 
     reviewSubmissionInProgress = false;
     reviewSubmitButton.disabled = false;
-
   }
-
 }
 
 
@@ -2022,21 +1758,14 @@ async function verifyOTP() {
   const otp = otpInput.value.trim();
 
   if (!invitationToken) {
-
-    message.textContent =
-      "Invalid invitation link.";
-
+    message.textContent = "Invalid invitation link.";
     return;
-
   }
 
   if (!/^\d{6}$/.test(otp)) {
-
     message.textContent =
       "Please enter a valid six-digit OTP.";
-
     return;
-
   }
 
   verifyButton.disabled = true;
@@ -2069,7 +1798,6 @@ async function verifyOTP() {
         (result.error || "Unable to verify invitation.");
 
       return;
-
     }
 
     if (result.verified && result.viewer_session) {
@@ -2088,16 +1816,11 @@ async function verifyOTP() {
           "could not save your secure session.";
 
         return;
-
       }
-
-      // Do not load the video yet.
-      // First check whether the declaration has been accepted.
 
       await checkAcceptanceAndContinue(result.viewer_session);
 
       return;
-
     }
 
     if (
@@ -2105,7 +1828,6 @@ async function verifyOTP() {
       result.session_already_exists
     ) {
 
-      // If this browser already has the session, use it.
       const savedSession =
         localStorage.getItem(SESSION_STORAGE_KEY);
 
@@ -2118,11 +1840,9 @@ async function verifyOTP() {
         message.textContent =
           "This invitation already has a registered viewing session. " +
           "Please use the original browser and device.";
-
       }
 
       return;
-
     }
 
     message.textContent =
@@ -2131,6 +1851,8 @@ async function verifyOTP() {
 
   } catch (error) {
 
+    console.error("OTP verification error:", error);
+
     message.textContent =
       "CONNECTION ERROR:\n" +
       (error.message || "Unable to contact the verification server.");
@@ -2138,9 +1860,7 @@ async function verifyOTP() {
   } finally {
 
     verifyButton.disabled = false;
-
   }
-
 }
 
 
@@ -2158,7 +1878,6 @@ window.addEventListener(
       verificationSection.style.display = "none";
 
       return;
-
     }
 
     try {
@@ -2171,9 +1890,7 @@ window.addEventListener(
         message.textContent =
           "Restoring your secure viewing session...";
 
-        // Always check the acceptance record before playback.
         await checkAcceptanceAndContinue(savedSession);
-
       }
 
     } catch (error) {
@@ -2183,9 +1900,7 @@ window.addEventListener(
       message.textContent =
         "Unable to restore your secure viewing session. " +
         "Please refresh the page.";
-
     }
-
   }
 );
 
@@ -2195,9 +1910,7 @@ window.addEventListener(
 window.addEventListener(
   "pagehide",
   function() {
-
     saveProgress(true);
-
   }
 );
 
@@ -2207,11 +1920,9 @@ window.addEventListener(
 document.addEventListener(
   "visibilitychange",
   function() {
-
     if (document.visibilityState === "hidden") {
       saveProgress(true);
     }
-
   }
 );
 
@@ -2221,9 +1932,7 @@ document.addEventListener(
 completionRetryButton.addEventListener(
   "click",
   function() {
-
     reportVideoCompletion();
-
   }
 );
 
@@ -2241,8 +1950,7 @@ ratingOptions.addEventListener("click", function(event) {
   ratingOptions.querySelectorAll(".rating-option").forEach(
     function(button) {
 
-      const isSelected =
-        button === selectedButton;
+      const isSelected = button === selectedButton;
 
       button.classList.toggle("selected", isSelected);
 
@@ -2250,13 +1958,11 @@ ratingOptions.addEventListener("click", function(event) {
         "aria-pressed",
         isSelected ? "true" : "false"
       );
-
     }
   );
 
   reviewMessage.textContent =
     "You selected a rating of " + selectedRating + " out of 10.";
-
 });
 
 
@@ -2281,11 +1987,9 @@ verifyButton.addEventListener(
 otpInput.addEventListener(
   "keydown",
   function(event) {
-
     if (event.key === "Enter") {
       verifyOTP();
     }
-
   }
 );
 
