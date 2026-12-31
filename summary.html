@@ -266,7 +266,15 @@ tr:hover td {
         <option value="">All Countries</option>
       </select>
     </div>
-
+<div class="filter-group">
+  <label for="statusFilter">FILTER BY STATUS</label>
+  <select id="statusFilter" onchange="applyFilters()">
+    <option value="">All Statuses</option>
+    <option value="Link Shared">Link Shared</option>
+    <option value="Pending">Pending</option>
+    <option value="Rejected">Rejected</option>
+  </select>
+</div>
     <div class="filter-group">
       <label for="ratingFilter">FILTER BY RATING</label>
       <select id="ratingFilter" onchange="applyFilters()">
