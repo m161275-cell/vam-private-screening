@@ -800,22 +800,52 @@ input[type="file"] {
 
 <p class="date" id="submissionDate"></p>
 
-<div style="margin-top:25px; display:flex; flex-direction:column; gap:12px;">
+<div style="
+  margin:25px auto 10px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+">
 
   <a href="https://www.facebook.com/Visualartmovies"
      target="_blank"
      rel="noopener noreferrer"
-     style="display:block; padding:14px; background:#805b1c; color:white; text-decoration:none; text-align:center; font-weight:bold; border-radius:5px;">
-    VISIT VISUAL ART MOVIES
+     style="
+       display:inline-block;
+       min-width:190px;
+       padding:10px 20px;
+       background:linear-gradient(145deg,#f5d77e,#b58a32);
+       color:#241900;
+       text-decoration:none;
+       text-align:center;
+       font-size:13px;
+       font-weight:bold;
+       border-radius:7px;
+       border:1px solid #8b6824;
+       box-shadow:0 5px 0 #76551c, 0 7px 12px rgba(0,0,0,0.25);
+     ">
+    GO TO OUR FACEBOOK
   </a>
 
   <button type="button"
           onclick="window.close(); document.getElementById('closeMessage').style.display='block';"
-          style="padding:14px; background:#222; color:#f3e5b0; border:1px solid #805b1c; font-weight:bold; border-radius:5px; cursor:pointer;">
-    CLOSE THIS PAGE
+          style="
+            min-width:190px;
+            padding:10px 20px;
+            background:linear-gradient(145deg,#444,#111);
+            color:#f3d77e;
+            border:1px solid #a98235;
+            font-size:13px;
+            font-weight:bold;
+            border-radius:7px;
+            box-shadow:0 5px 0 #000, 0 7px 12px rgba(0,0,0,0.25);
+            cursor:pointer;
+          ">
+    EXIT
   </button>
 
-  <p id="closeMessage" style="display:none; text-align:center;">
+  <p id="closeMessage" style="display:none;text-align:center;">
     Please close this browser tab manually.
   </p>
 
