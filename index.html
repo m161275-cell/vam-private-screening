@@ -8,32 +8,42 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #f4f4f4;
   margin: 0;
   padding: 20px;
 }
+
 .container {
-  max-width: 850px;
+  max-width: 1100px;
   margin: 25px auto;
   background: white;
   padding: 25px;
   border-radius: 10px;
   box-shadow: 0 2px 12px #ccc;
 }
-h2, h3 { text-align: center; }
+
+h2, h3 {
+  text-align: center;
+}
+
 input, button {
   width: 100%;
-  box-sizing: border-box;
   padding: 13px;
   margin: 8px 0;
   font-size: 15px;
 }
+
 input {
   border: 1px solid #ccc;
   border-radius: 5px;
 }
+
 button {
   background: #222;
   color: white;
@@ -41,17 +51,38 @@ button {
   border-radius: 5px;
   cursor: pointer;
 }
-button:disabled { opacity: 0.5; cursor: wait; }
-.copy { background: #176b45; }
-.approve { background: #176b45; }
-.reject { background: #a52a2a; }
-.refresh { background: #365b83; }
-#adminPanel, #invitationResult { display: none; }
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.copy {
+  background: #176b45;
+}
+
+.approve {
+  background: #176b45;
+}
+
+.reject {
+  background: #a52a2a;
+}
+
+.refresh {
+  background: #365b83;
+}
+
+#adminPanel, #invitationResult {
+  display: none;
+}
+
 #message {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.5;
 }
+
 .result {
   background: #f0f0f0;
   padding: 12px;
@@ -59,76 +90,232 @@ button:disabled { opacity: 0.5; cursor: wait; }
   border-radius: 6px;
   overflow-wrap: anywhere;
 }
+
 .section {
   border-top: 1px solid #ddd;
   margin-top: 30px;
   padding-top: 20px;
 }
+
+/* Registration cards */
+
 .registration-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 220px) 125px;
+  gap: 18px;
+  align-items: center;
   border: 1px solid #ddd;
   border-radius: 8px;
-  padding: 16px;
-  margin: 18px 0;
+  padding: 15px;
+  margin: 14px 0;
   background: #fff;
+  position: relative;
 }
-.registration-card h3 {
-  text-align: left;
-  margin-top: 0;
-}
-.details p {
-  margin: 8px 0;
+
+.applicant-details {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.applicant-name {
+  font-size: 17px;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin: 0 0 12px;
+  color: #222;
+}
+
+.applicant-details p {
+  margin: 7px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.receipt-section {
+  min-width: 0;
+  text-align: center;
+}
+
+.receipt-title {
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.receipt-link {
+  display: block;
+  position: relative;
+  text-decoration: none;
+}
+
+.receipt-thumbnail {
+  display: block;
+  width: 100%;
+  height: 125px;
+  object-fit: contain;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #f3f3f3;
+  cursor: zoom-in;
+}
+
+.receipt-hover {
+  display: none;
+  position: absolute;
+  width: 360px;
+  max-width: 70vw;
+  max-height: 420px;
+  object-fit: contain;
+  padding: 6px;
+  background: white;
+  border: 1px solid #bbb;
+  border-radius: 7px;
+  box-shadow: 0 5px 22px rgba(0,0,0,0.3);
+  z-index: 100;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.receipt-link:hover .receipt-hover,
+.receipt-link:focus .receipt-hover {
+  display: block;
+}
+
+.receipt-hint {
+  display: block;
+  color: #777;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.pdf-receipt {
+  height: 125px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #f3f3f3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: #333;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.pdf-receipt strong {
+  font-size: 28px;
+  color: #a52a2a;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.action-buttons button {
+  margin: 0;
+  padding: 11px 6px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
 .warning {
   background: #fff0d5;
   color: #805000;
   border-left: 4px solid #d99a24;
   padding: 10px;
-  margin: 12px 0;
+  margin: 10px 0;
   border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.5;
 }
+
 .normal-status {
   background: #e8f5ed;
   color: #176b45;
   padding: 10px;
-  margin: 12px 0;
+  margin: 10px 0;
   border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.5;
 }
-.receipt-preview {
-  width: 100%;
-  max-height: 500px;
-  object-fit: contain;
-  background: #eee;
-  margin-top: 10px;
-  border: 1px solid #ddd;
+
+.verification-details {
+  grid-column: 1 / -1;
+  border-top: 1px solid #eee;
+  padding-top: 10px;
 }
-.pdf-preview {
-  width: 100%;
-  height: 450px;
-  border: 1px solid #ddd;
-  margin-top: 10px;
+
+.verification-details details {
+  margin-top: 8px;
+  font-size: 12px;
 }
-.action-row {
-  display: flex;
-  gap: 10px;
-}
-.action-row button { flex: 1; }
-.small {
-  font-size: 13px;
-  color: #777;
-}
-pre {
+
+.verification-details pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: #f5f5f5;
   padding: 10px;
   border-radius: 5px;
-  font-size: 13px;
+  font-size: 12px;
 }
-@media(max-width:600px) {
-  body { padding: 8px; }
-  .container { padding: 15px; margin: 10px auto; }
-  .action-row { flex-direction: column; gap: 0; }
+
+.small {
+  font-size: 12px;
+  color: #777;
+}
+
+@media (max-width: 650px) {
+  body {
+    padding: 8px;
+  }
+
+  .container {
+    padding: 14px;
+    margin: 10px auto;
+  }
+
+  .registration-card {
+    grid-template-columns: minmax(0, 1fr) 105px;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .applicant-details {
+    grid-column: 1;
+  }
+
+  .receipt-section {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .receipt-thumbnail,
+  .pdf-receipt {
+    height: 100px;
+  }
+
+  .action-buttons {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+
+  .action-buttons button {
+    flex: 1;
+  }
+
+  .verification-details {
+    grid-column: 1 / -1;
+  }
+
+  .receipt-hover {
+    width: 260px;
+    max-height: 300px;
+  }
 }
 </style>
 </head>
@@ -196,7 +383,7 @@ Private Film Screening System
   <div class="section">
     <h3>PODIYAR Registration Management</h3>
     <p style="text-align:center;color:#777">
-      Review payment receipts and approve or reject registrations.
+      Review payment receipts and manage registrations.
     </p>
 
     <button class="refresh" id="refreshButton" onclick="loadRegistrations()">
@@ -427,8 +614,8 @@ async function loadRegistrations() {
 
       if (signedResult.error || !signedResult.data?.signedUrl) {
         receiptHTML = `
-          <p style="color:#a00">
-            Could not load receipt preview. Please try refreshing.
+          <p style="color:#a00;font-size:12px">
+            Receipt preview unavailable.
           </p>`;
       } else {
         const url = escapeHTML(signedResult.data.signedUrl);
@@ -436,20 +623,31 @@ async function loadRegistrations() {
 
         if (path.endsWith(".pdf")) {
           receiptHTML = `
-            <iframe class="pdf-preview"
-              src="${url}"
-              title="Payment receipt PDF">
-            </iframe>
-            <p><a href="${url}" target="_blank" rel="noopener">
-              Open receipt in a new tab
-            </a></p>`;
+            <a class="pdf-receipt"
+               href="${url}"
+               target="_blank"
+               rel="noopener noreferrer">
+              <strong>PDF</strong>
+              Open receipt
+            </a>
+            <span class="receipt-hint">Click to open PDF</span>`;
         } else {
           receiptHTML = `
-            <a href="${url}" target="_blank" rel="noopener">
-              <img class="receipt-preview"
-                src="${url}"
-                alt="Payment receipt">
-            </a>`;
+            <a class="receipt-link"
+               href="${url}"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-label="Open original payment receipt in a new tab">
+              <img class="receipt-thumbnail"
+                   src="${url}"
+                   alt="Payment receipt preview">
+              <img class="receipt-hover"
+                   src="${url}"
+                   alt="Magnified payment receipt">
+            </a>
+            <span class="receipt-hint">
+              Hover to magnify · Click to open
+            </span>`;
         }
       }
 
@@ -462,21 +660,20 @@ async function loadRegistrations() {
       if (registration.transaction_match_status === "possible_match") {
         transactionWarning = `
           <div class="warning">
-            <strong>Warning: Possible transaction match</strong><br>
-            One or more transaction details match another pending or approved registration.
-            Please check the receipt carefully before making a decision.
+            <strong>Possible transaction match.</strong>
+            One or more transaction details match another pending or approved
+            registration. Please inspect the receipt carefully.
           </div>`;
       } else if (registration.transaction_match_status === "unreadable") {
         transactionWarning = `
           <div class="warning">
-            <strong>Warning: Transaction details unreadable</strong><br>
-            The system could not confidently extract all required transaction details.
+            <strong>Transaction details unreadable.</strong>
             Please verify the original receipt manually.
           </div>`;
       } else if (registration.transaction_match_status === "no_match") {
         transactionWarning = `
           <div class="normal-status">
-            No matching transaction details were found in the existing registrations.
+            No matching transaction details were found in existing registrations.
             This does not independently confirm that payment is genuine.
           </div>`;
       } else {
@@ -488,60 +685,84 @@ async function loadRegistrations() {
       }
 
       const transactionDetails = `
-        <div class="details">
-          <p><strong>Transaction reference:</strong>
-            ${escapeHTML(registration.transaction_reference || "Not extracted")}
-          </p>
-          <p><strong>Transaction date:</strong>
-            ${escapeHTML(registration.transaction_date || "Not extracted")}
-          </p>
-          <p><strong>Transaction time:</strong>
-            ${escapeHTML(registration.transaction_time || "Not extracted")}
-          </p>
-          <p><strong>OCR status:</strong>
-            ${escapeHTML(registration.ocr_status || "Not available")}
-          </p>
+        <div class="verification-details">
+          ${transactionWarning}
+
+          <details>
+            <summary>Transaction and OCR details</summary>
+
+            <p><strong>Transaction reference:</strong>
+              ${escapeHTML(registration.transaction_reference || "Not extracted")}
+            </p>
+
+            <p><strong>Transaction date:</strong>
+              ${escapeHTML(registration.transaction_date || "Not extracted")}
+            </p>
+
+            <p><strong>Transaction time:</strong>
+              ${escapeHTML(registration.transaction_time || "Not extracted")}
+            </p>
+
+            <p><strong>OCR status:</strong>
+              ${escapeHTML(registration.ocr_status || "Not available")}
+            </p>
+
+            ${registration.ocr_error
+              ? `<p><strong>OCR note:</strong> ${escapeHTML(registration.ocr_error)}</p>`
+              : ""}
+
+            ${registration.ocr_text
+              ? `<details>
+                   <summary>View extracted receipt text</summary>
+                   <pre>${escapeHTML(registration.ocr_text)}</pre>
+                 </details>`
+              : `<p class="small">No OCR text is available.</p>`
+            }
+          </details>
         </div>`;
 
-      const ocrHTML = registration.ocr_text
-        ? `<details>
-             <summary>View extracted receipt text</summary>
-             <pre>${escapeHTML(registration.ocr_text)}</pre>
-           </details>`
-        : `<p class="small">No OCR text is available.</p>`;
-
       card.innerHTML = `
-        <h3>${escapeHTML(registration.full_name)}</h3>
+        <div class="applicant-details">
+          <h3 class="applicant-name">
+            ${escapeHTML(registration.full_name)}
+          </h3>
 
-        <div class="details">
-          <p><strong>Email:</strong> ${escapeHTML(registration.email)}</p>
-          <p><strong>Country:</strong> ${escapeHTML(registration.country)}</p>
-          <p><strong>Submitted:</strong> ${escapeHTML(submitted)}</p>
-          <p><strong>Payment amount:</strong>
+          <p><strong>Email:</strong><br>
+            ${escapeHTML(registration.email)}
+          </p>
+
+          <p><strong>Country:</strong>
+            ${escapeHTML(registration.country)}
+          </p>
+
+          <p><strong>Payment:</strong>
             ${escapeHTML(registration.ticket_display ||
               (registration.currency + " " + registration.ticket_amount))}
           </p>
+
+          <p><strong>Submitted:</strong><br>
+            ${escapeHTML(submitted)}
+          </p>
         </div>
 
-        <h4>Payment Receipt</h4>
-        ${receiptHTML}
+        <div class="receipt-section">
+          <div class="receipt-title">PAYMENT RECEIPT</div>
+          ${receiptHTML}
+        </div>
 
-        <h4>Transaction Verification</h4>
-        ${transactionWarning}
-        ${transactionDetails}
-        ${ocrHTML}
-
-        <div class="action-row">
+        <div class="action-buttons">
           <button class="approve" data-action="approve"
             data-id="${escapeHTML(registration.id)}">
-            Approve & Send Invitation
+            ACCEPT
           </button>
 
           <button class="reject" data-action="reject"
             data-id="${escapeHTML(registration.id)}">
-            Reject Registration
+            REJECT
           </button>
         </div>
+
+        ${transactionDetails}
       `;
 
       list.appendChild(card);
@@ -570,14 +791,14 @@ async function loadRegistrations() {
 
 async function approveRegistration(registrationId, button) {
   const confirmed = confirm(
-    "Approve this registration?\n\n" +
+    "Accept this registration?\n\n" +
     "The system will create the viewing invitation and send the viewer's link and OTP by email."
   );
 
   if (!confirmed) return;
 
   button.disabled = true;
-  button.textContent = "Processing...";
+  button.textContent = "PROCESSING...";
 
   document.getElementById("registrationMessage").textContent =
     "Approving registration and sending invitation email...";
@@ -611,7 +832,7 @@ async function approveRegistration(registrationId, button) {
   } catch (error) {
     alert(error.message || "Could not approve registration.");
     button.disabled = false;
-    button.textContent = "Approve & Send Invitation";
+    button.textContent = "ACCEPT";
   }
 }
 
@@ -623,7 +844,7 @@ async function rejectRegistration(registrationId, button) {
   if (!confirmed) return;
 
   button.disabled = true;
-  button.textContent = "Processing...";
+  button.textContent = "PROCESSING...";
 
   document.getElementById("registrationMessage").textContent =
     "Rejecting registration...";
@@ -657,7 +878,7 @@ async function rejectRegistration(registrationId, button) {
   } catch (error) {
     alert(error.message || "Could not reject registration.");
     button.disabled = false;
-    button.textContent = "Reject Registration";
+    button.textContent = "REJECT";
   }
 }
 
