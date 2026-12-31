@@ -1,0 +1,563 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VAM | PODIYAR Registration Summary</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --gold: #d6b45f;
+  --dark-gold: #805b1c;
+  --black: #111;
+  --light: #f8f5ed;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--light);
+  color: #222;
+}
+
+header {
+  background: #111;
+  color: white;
+  padding: 22px 15px;
+  text-align: center;
+  border-bottom: 4px solid var(--gold);
+}
+
+header h1 {
+  margin: 0;
+  color: var(--gold);
+  font-size: 22px;
+  letter-spacing: 1px;
+}
+
+header p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: #ddd;
+}
+
+.container {
+  max-width: 1500px;
+  margin: 25px auto;
+  padding: 0 18px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+button {
+  background: #111;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  padding: 11px 17px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #333;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: white;
+  padding: 17px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+
+label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #555;
+}
+
+select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: white;
+  min-width: 180px;
+}
+
+.summary-info {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+table {
+  width: 100%;
+  min-width: 1250px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  background: #171717;
+  color: var(--gold);
+  padding: 13px 11px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px 11px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+
+tr:hover td {
+  background: #fffaf0;
+}
+
+.applicant-name {
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.status-shared {
+  background: #e3f4e7;
+  color: #17652c;
+}
+
+.status-rejected {
+  background: #fde5e5;
+  color: #a32323;
+}
+
+.status-pending {
+  background: #fff1ce;
+  color: #805b1c;
+}
+
+.review-status {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  color: #666;
+}
+
+.rating {
+  font-weight: bold;
+  color: #805b1c;
+  white-space: nowrap;
+}
+
+.comments {
+  min-width: 200px;
+  max-width: 300px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#message {
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  display: none;
+  background: #fff1ce;
+  color: #805b1c;
+}
+
+#loading {
+  padding: 25px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.empty {
+  text-align: center;
+  padding: 30px;
+  color: #777;
+}
+
+@media(max-width:600px) {
+  .container {
+    padding: 0 10px;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .filter-group,
+  select {
+    width: 100%;
+  }
+
+  .toolbar button {
+    flex: 1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>VISUAL ART MOVIES</h1>
+  <p>PODIYAR – REGISTRATION SUMMARY</p>
+</header>
+
+<div class="container">
+
+  <div id="message"></div>
+
+  <div class="toolbar">
+    <button onclick="loadSummary()">↻ Refresh Data</button>
+    <button onclick="resetFilters()">Reset Filters</button>
+    <button onclick="window.location.href='index.html'">Back to Administration</button>
+  </div>
+
+  <div class="filters">
+
+    <div class="filter-group">
+      <label for="countryFilter">FILTER BY COUNTRY</label>
+      <select id="countryFilter" onchange="applyFilters()">
+        <option value="">All Countries</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="ratingFilter">FILTER BY RATING</label>
+      <select id="ratingFilter" onchange="applyFilters()">
+        <option value="">All Ratings</option>
+        <option value="1">1 / 10</option>
+        <option value="2">2 / 10</option>
+        <option value="3">3 / 10</option>
+        <option value="4">4 / 10</option>
+        <option value="5">5 / 10</option>
+        <option value="6">6 / 10</option>
+        <option value="7">7 / 10</option>
+        <option value="8">8 / 10</option>
+        <option value="9">9 / 10</option>
+        <option value="10">10 / 10</option>
+        <option value="no_rating">No Rating Yet</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="summary-info">
+    <span id="totalRecords">Total Registrations: 0</span>
+    <span id="shownRecords">Showing: 0</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>SL. NO.</th>
+          <th>APPLICANT NAME</th>
+          <th>COUNTRY</th>
+          <th>EMAIL</th>
+          <th>WHATSAPP</th>
+          <th>STATUS</th>
+          <th>LINK SHARED / REJECTED DATE</th>
+          <th>RATING</th>
+          <th>COMMENTS</th>
+        </tr>
+      </thead>
+
+      <tbody id="summaryTable">
+        <tr>
+          <td colspan="9" id="loading">Loading registration summary...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+  "https://madiqnczdlilzuocsbxu.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_kRtrJUzOnmGLXZaZwfi6Cw_Y3mlJ-JY";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let allRecords = [];
+let filteredRecords = [];
+
+function showMessage(message) {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.style.display = "block";
+}
+
+function hideMessage() {
+  document.getElementById("message").style.display = "none";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  });
+}
+
+function statusHTML(status) {
+  if (status === "Link Shared") {
+    return '<span class="status status-shared">LINK SHARED</span>';
+  }
+
+  if (status === "Rejected") {
+    return '<span class="status status-rejected">REJECTED</span>';
+  }
+
+  return '<span class="status status-pending">PENDING</span>';
+}
+
+async function loadSummary() {
+  hideMessage();
+
+  const tbody = document.getElementById("summaryTable");
+
+  tbody.innerHTML =
+    '<tr><td colspan="9" id="loading">Loading registration summary...</td></tr>';
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if (!session) {
+      throw new Error(
+        "Your administrator session was not found. Please log in through the main administration page, then open this summary page again."
+      );
+    }
+
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        "get-screening-summary",
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer " + session.access_token
+          },
+          body: {}
+        }
+      );
+
+    if (error) {
+      let detail = error.message;
+
+      if (error.context && typeof error.context.json === "function") {
+        try {
+          const response = await error.context.json();
+          detail = response.error || detail;
+        } catch (_) {}
+      }
+
+      throw new Error(detail);
+    }
+
+    if (!data || !data.success) {
+      throw new Error(
+        data?.error || "Unable to retrieve registration summary."
+      );
+    }
+
+    allRecords = data.records || [];
+
+    populateCountries();
+    applyFilters();
+
+    document.getElementById("totalRecords").textContent =
+      "Total Registrations: " + allRecords.length;
+
+  } catch (error) {
+    console.error(error);
+
+    tbody.innerHTML =
+      '<tr><td colspan="9" class="empty">Unable to load records.</td></tr>';
+
+    showMessage(error.message || "Something went wrong.");
+  }
+}
+
+function populateCountries() {
+  const select = document.getElementById("countryFilter");
+  const previousValue = select.value;
+
+  const countries = [
+    ...new Set(
+      allRecords
+        .map(record => record.country)
+        .filter(Boolean)
+    )
+  ].sort((a, b) => a.localeCompare(b));
+
+  select.innerHTML = '<option value="">All Countries</option>';
+
+  countries.forEach(country => {
+    const option = document.createElement("option");
+    option.value = country;
+    option.textContent = country;
+    select.appendChild(option);
+  });
+
+  if (countries.includes(previousValue)) {
+    select.value = previousValue;
+  }
+}
+
+function applyFilters() {
+  const country = document.getElementById("countryFilter").value;
+  const rating = document.getElementById("ratingFilter").value;
+
+  filteredRecords = allRecords.filter(record => {
+    const countryMatch =
+      !country || record.country === country;
+
+    let ratingMatch = true;
+
+    if (rating === "no_rating") {
+      ratingMatch = record.rating === null ||
+                    record.rating === undefined;
+    } else if (rating !== "") {
+      ratingMatch = Number(record.rating) === Number(rating);
+    }
+
+    return countryMatch && ratingMatch;
+  });
+
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById("summaryTable");
+
+  document.getElementById("shownRecords").textContent =
+    "Showing: " + filteredRecords.length;
+
+  if (filteredRecords.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="9" class="empty">No matching registrations found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filteredRecords.map((record, index) => {
+    const rating = record.rating !== null &&
+                   record.rating !== undefined
+      ? '<span class="rating">' +
+        escapeHTML(record.rating) + ' / 10</span>'
+      : "—";
+
+    const reviewStatus = record.review_status
+      ? '<span class="review-status">Review: ' +
+        escapeHTML(record.review_status.toUpperCase()) +
+        '</span>'
+      : "";
+
+    const comments = record.comments
+      ? escapeHTML(record.comments)
+      : "—";
+
+    return `
+      <tr>
+        <td>${index + 1}</td>
+        <td class="applicant-name">${escapeHTML(record.name)}</td>
+        <td>${escapeHTML(record.country)}</td>
+        <td>${escapeHTML(record.email)}</td>
+        <td>${escapeHTML(record.whatsapp || "—")}</td>
+        <td>
+          ${statusHTML(record.status)}
+          ${reviewStatus}
+        </td>
+        <td>${formatDate(record.date)}</td>
+        <td>${rating}</td>
+        <td class="comments">${comments}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function resetFilters() {
+  document.getElementById("countryFilter").value = "";
+  document.getElementById("ratingFilter").value = "";
+  applyFilters();
+}
+
+loadSummary();
+</script>
+
+</body>
+</html>
