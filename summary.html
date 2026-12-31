@@ -490,6 +490,29 @@ function populateCountries() {
 function applyFilters() {
   const country = document.getElementById("countryFilter").value;
   const rating = document.getElementById("ratingFilter").value;
+  const status = document.getElementById("statusFilter").value;
+
+  filteredRecords = allRecords.filter(record => {
+    const countryMatch =
+      !country || record.country === country;
+
+    const statusMatch =
+      !status || record.status === status;
+
+    let ratingMatch = true;
+
+    if (rating === "no_rating") {
+      ratingMatch = record.rating === null ||
+                    record.rating === undefined;
+    } else if (rating !== "") {
+      ratingMatch = Number(record.rating) === Number(rating);
+    }
+
+    return countryMatch && ratingMatch && statusMatch;
+  });
+
+  renderTable();
+}
 
   filteredRecords = allRecords.filter(record => {
     const countryMatch =
@@ -561,6 +584,7 @@ function renderTable() {
 function resetFilters() {
   document.getElementById("countryFilter").value = "";
   document.getElementById("ratingFilter").value = "";
+  document.getElementById("statusFilter").value = "";
   applyFilters();
 }
 
