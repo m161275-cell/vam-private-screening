@@ -419,6 +419,75 @@ input[type="file"] {
   padding: 10px 5px 25px;
 }
 
+
+/* VAM BRANDED ALERT POPUP */
+.vam-alert-overlay {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  padding: 20px;
+  background: rgba(0,0,0,.78);
+  align-items: center;
+  justify-content: center;
+}
+.vam-alert-overlay.show {
+  display: flex;
+}
+.vam-alert-box {
+  width: 100%;
+  max-width: 390px;
+  padding: 25px 22px 22px;
+  text-align: center;
+  background: linear-gradient(145deg,#fffdf7,#f3e5bd);
+  border: 2px solid var(--gold);
+  border-radius: 13px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.45);
+}
+.vam-alert-logo {
+  display: block;
+  width: auto;
+  max-width: 170px;
+  max-height: 58px;
+  object-fit: contain;
+  margin: 0 auto 16px;
+}
+.vam-alert-title {
+  margin: 0 0 12px;
+  color: #795719;
+  font-size: 19px;
+}
+.vam-alert-message {
+  margin: 0;
+  color: #382b19;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.vam-alert-button {
+  min-width: 115px;
+  margin-top: 22px;
+  padding: 11px 24px;
+  border: 1px solid #624313;
+  border-radius: 7px;
+  background: linear-gradient(145deg,#f5d77e,#b58a32);
+  color: #241900;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.vam-alert-button:hover {
+  background: linear-gradient(145deg,#ffe69a,#c49b43);
+}
+.acknowledgement-logo {
+  display: block;
+  max-width: 165px;
+  max-height: 58px;
+  width: auto;
+  object-fit: contain;
+  margin: 0 auto 18px;
+}
+
 /* MOBILE */
 
 @media(max-width:600px) {
@@ -781,6 +850,8 @@ input[type="file"] {
 
   <section class="acknowledgement" id="acknowledgement">
 
+    <img src="vam-logo.png" alt="Visual Art Movies" class="acknowledgement-logo">
+
     <div class="success-icon">✓</div>
 
    <h2 data-i18n="ackTitle">
@@ -895,7 +966,46 @@ input[type="file"] {
 </div>
 
 
+
+<!-- VAM BRANDED ALERT POPUP -->
+<div class="vam-alert-overlay" id="vamAlert" role="dialog"
+     aria-modal="true" aria-labelledby="vamAlertTitle"
+     aria-describedby="vamAlertMessage">
+  <div class="vam-alert-box">
+    <img src="vam-logo.png" alt="Visual Art Movies" class="vam-alert-logo">
+    <h2 class="vam-alert-title" id="vamAlertTitle">Visual Art Movies</h2>
+    <p class="vam-alert-message" id="vamAlertMessage"></p>
+    <button type="button" class="vam-alert-button" id="vamAlertButton"
+            onclick="closeVamAlert()">OK</button>
+  </div>
+</div>
+
 <script>
+
+
+/* --------------------------------
+   VAM BRANDED ALERTS
+--------------------------------- */
+
+function showVamAlert(message, title = "Visual Art Movies") {
+  const overlay = document.getElementById("vamAlert");
+  document.getElementById("vamAlertTitle").textContent = title;
+  document.getElementById("vamAlertMessage").textContent = String(message || "");
+  overlay.classList.add("show");
+  document.getElementById("vamAlertButton").focus();
+}
+
+function closeVamAlert() {
+  document.getElementById("vamAlert").classList.remove("show");
+}
+
+document.getElementById("vamAlert").addEventListener("click", function(event) {
+  if (event.target === this) closeVamAlert();
+});
+
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") closeVamAlert();
+});
 
 /* --------------------------------
    CONFIGURATION
@@ -1162,10 +1272,9 @@ document.getElementById("registrationForm")
 
   if (!REGISTRATION_FUNCTION_URL) {
 
-    alert(
-      "The registration service is not connected yet. " +
-      "Your information has not been submitted. " +
-      "Please try again after the registration system is activated."
+    showVamAlert(
+      "The registration service is not connected yet. Your information has not been submitted. Please try again after the registration system is activated.",
+      "Registration Unavailable"
     );
 
     return;
@@ -1173,7 +1282,7 @@ document.getElementById("registrationForm")
 
   if (ticketAmount === null || !visitorCountry) {
 
-    alert("Country and ticket price could not be verified. Please try again.");
+    showVamAlert("Country and ticket price could not be verified. Please try again.", "Registration Unavailable");
 
     return;
   }
@@ -1184,7 +1293,7 @@ document.getElementById("registrationForm")
   const receipt = document.getElementById("paymentProof").files[0];
 
   if (!receipt) {
-    alert("Please attach your payment receipt.");
+    showVamAlert("Please attach your payment receipt.", "Payment Proof Required");
     return;
   }
 
@@ -1195,7 +1304,7 @@ document.getElementById("registrationForm")
   ];
 
   if (!allowedTypes.includes(receipt.type)) {
-    alert("Please upload a JPG, PNG or PDF file.");
+    showVamAlert("Please upload a JPG, PNG or PDF file.", "Invalid Attachment");
     return;
   }
 
@@ -1228,8 +1337,10 @@ document.getElementById("registrationForm")
 
     if (!response.ok || !result.success) {
       throw new Error(
-  result.error || result.message || "Registration failed"
-);
+        result.code === "ATTACHMENT_INVALID"
+          ? "ATTACHMENT_INVALID"
+          : (result.error || result.message || "Registration failed")
+      );
     }
 
     document.getElementById("formSection").style.display = "none";
@@ -1248,9 +1359,11 @@ document.getElementById("registrationForm")
 
   } catch (error) {
 
-    alert(
-      error.message ||
-      "Unable to submit your registration. Please try again."
+    const serverMessage = error.message || "Unable to submit your registration. Please try again.";
+    const attachmentMessage = "Your attachment may be unclear or irrelevant. Please recheck and attach a clear document containing payment-related information.";
+    showVamAlert(
+      serverMessage === "ATTACHMENT_INVALID" ? attachmentMessage : serverMessage,
+      serverMessage === "ATTACHMENT_INVALID" ? "Attachment Verification" : "Registration Could Not Be Completed"
     );
 
   } finally {
