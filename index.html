@@ -6,16 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visual Art Movies - Private Screening</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 body {
   font-family: Arial, sans-serif;
   background: #f4f4f4;
   margin: 0;
-  padding: 25px;
+  padding: 20px;
 }
 .container {
-  max-width: 500px;
-  margin: 35px auto;
+  max-width: 850px;
+  margin: 25px auto;
   background: white;
   padding: 25px;
   border-radius: 10px;
@@ -42,6 +43,9 @@ button {
 }
 button:disabled { opacity: 0.5; cursor: wait; }
 .copy { background: #176b45; }
+.approve { background: #176b45; }
+.reject { background: #a52a2a; }
+.refresh { background: #365b83; }
 #adminPanel, #invitationResult { display: none; }
 #message {
   white-space: pre-wrap;
@@ -55,11 +59,83 @@ button:disabled { opacity: 0.5; cursor: wait; }
   border-radius: 6px;
   overflow-wrap: anywhere;
 }
+.section {
+  border-top: 1px solid #ddd;
+  margin-top: 30px;
+  padding-top: 20px;
+}
+.registration-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 18px 0;
+  background: #fff;
+}
+.registration-card h3 {
+  text-align: left;
+  margin-top: 0;
+}
+.details p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.warning {
+  background: #fff0d5;
+  color: #805000;
+  border-left: 4px solid #d99a24;
+  padding: 10px;
+  margin: 12px 0;
+  border-radius: 4px;
+}
+.normal-status {
+  background: #e8f5ed;
+  color: #176b45;
+  padding: 10px;
+  margin: 12px 0;
+  border-radius: 4px;
+}
+.receipt-preview {
+  width: 100%;
+  max-height: 500px;
+  object-fit: contain;
+  background: #eee;
+  margin-top: 10px;
+  border: 1px solid #ddd;
+}
+.pdf-preview {
+  width: 100%;
+  height: 450px;
+  border: 1px solid #ddd;
+  margin-top: 10px;
+}
+.action-row {
+  display: flex;
+  gap: 10px;
+}
+.action-row button { flex: 1; }
+.small {
+  font-size: 13px;
+  color: #777;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f5f5f5;
+  padding: 10px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+@media(max-width:600px) {
+  body { padding: 8px; }
+  .container { padding: 15px; margin: 10px auto; }
+  .action-row { flex-direction: column; gap: 0; }
+}
 </style>
 </head>
-<body>
 
+<body>
 <div class="container">
+
 <h2>VISUAL ART MOVIES</h2>
 <p style="text-align:center;color:#777">
 Private Film Screening System
@@ -73,48 +149,68 @@ Private Film Screening System
 </div>
 
 <div id="adminPanel">
-  <h3>Create Viewing Invitation</h3>
 
-  <input id="viewerName" placeholder="Viewer's full name">
-  <input id="viewerEmail" type="email" placeholder="Viewer's email address">
+  <div class="section">
+    <h3>Create Viewing Invitation</h3>
 
-  <button id="createButton" onclick="createInvitation()">
-    Create Invitation
-  </button>
+    <input id="viewerName" placeholder="Viewer's full name">
+    <input id="viewerEmail" type="email" placeholder="Viewer's email address">
 
-  <div id="invitationResult">
-    <h3>Invitation Created Successfully</h3>
+    <button id="createButton" onclick="createInvitation()">
+      Create Invitation
+    </button>
 
-    <div class="result">
-      <strong>Viewer:</strong>
-      <p id="resultName"></p>
-      <strong>Email:</strong>
-      <p id="resultEmail"></p>
+    <div id="invitationResult">
+      <h3>Invitation Created Successfully</h3>
+
+      <div class="result">
+        <strong>Viewer:</strong>
+        <p id="resultName"></p>
+        <strong>Email:</strong>
+        <p id="resultEmail"></p>
+      </div>
+
+      <div class="result">
+        <strong>Individual Invitation Link:</strong>
+        <p id="invitationLink"></p>
+        <button class="copy" onclick="copyText('invitationLink')">
+          Copy Invitation Link
+        </button>
+      </div>
+
+      <div class="result">
+        <strong>Viewer OTP:</strong>
+        <h2 id="viewerOTP"></h2>
+        <button class="copy" onclick="copyText('viewerOTP')">
+          Copy OTP
+        </button>
+      </div>
+
+      <p style="color:#a00">
+        Keep the invitation link and OTP private.
+        Send them only to the intended viewer.
+      </p>
     </div>
-
-    <div class="result">
-      <strong>Individual Invitation Link:</strong>
-      <p id="invitationLink"></p>
-      <button class="copy" onclick="copyText('invitationLink')">
-        Copy Invitation Link
-      </button>
-    </div>
-
-    <div class="result">
-      <strong>Viewer OTP:</strong>
-      <h2 id="viewerOTP"></h2>
-      <button class="copy" onclick="copyText('viewerOTP')">
-        Copy OTP
-      </button>
-    </div>
-
-    <p style="color:#a00">
-      Keep the invitation link and OTP private.
-      Send them only to the intended viewer.
-    </p>
   </div>
 
-  <button onclick="logout()">Sign Out</button>
+  <div class="section">
+    <h3>PODIYAR Registration Management</h3>
+    <p style="text-align:center;color:#777">
+      Review payment receipts and approve or reject registrations.
+    </p>
+
+    <button class="refresh" id="refreshButton" onclick="loadRegistrations()">
+      Refresh Registrations
+    </button>
+
+    <p id="registrationMessage"></p>
+    <div id="registrationList"></div>
+  </div>
+
+  <div class="section">
+    <button onclick="logout()">Sign Out</button>
+  </div>
+
 </div>
 
 <p id="message"></p>
@@ -130,10 +226,44 @@ const SUPABASE_KEY =
 const FUNCTION_URL =
   SUPABASE_URL + "/functions/v1/create-invitation";
 
+const APPROVE_URL =
+  SUPABASE_URL + "/functions/v1/approve-screening-registration";
+
+const REJECT_URL =
+  SUPABASE_URL + "/functions/v1/reject-screening-registration";
+
+const RECEIPT_BUCKET = "registration-payment-proofs";
+
 const client = supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+function setMessage(text) {
+  document.getElementById("message").textContent = text;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char];
+  });
+}
+
+async function getAccessToken() {
+  const { data, error } = await client.auth.getSession();
+
+  if (error || !data.session) {
+    throw new Error("Your administrator session has expired. Please sign in again.");
+  }
+
+  return data.session.access_token;
+}
 
 async function login() {
   const message = document.getElementById("message");
@@ -166,38 +296,34 @@ async function login() {
 function showAdmin() {
   document.getElementById("loginPanel").style.display = "none";
   document.getElementById("adminPanel").style.display = "block";
+
+  loadRegistrations();
 }
 
 async function createInvitation() {
-  const message = document.getElementById("message");
   const button = document.getElementById("createButton");
 
   const name = document.getElementById("viewerName").value.trim();
   const email = document.getElementById("viewerEmail").value.trim();
 
   if (!name || !email) {
-    message.textContent = "Please enter the viewer's name and email.";
+    setMessage("Please enter the viewer's name and email.");
     return;
   }
 
   button.disabled = true;
-  message.textContent = "Creating invitation...";
+  setMessage("Creating invitation...");
   document.getElementById("invitationResult").style.display = "none";
 
   try {
-    const { data, error } = await client.auth.getSession();
-
-    if (error || !data.session) {
-      message.textContent = "Please sign in again.";
-      return;
-    }
+    const accessToken = await getAccessToken();
 
     const response = await fetch(FUNCTION_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + data.session.access_token
+        "Authorization": "Bearer " + accessToken
       },
       body: JSON.stringify({ name, email })
     });
@@ -205,22 +331,17 @@ async function createInvitation() {
     const result = await response.json();
 
     if (!response.ok) {
-      message.textContent =
-        "Invitation failed: " + (result.error || "Unknown error");
+      setMessage("Invitation failed: " + (result.error || "Unknown error"));
       return;
     }
 
     if (!result.invitation_token || !result.otp || !result.viewer) {
-      message.textContent =
-        "The server response is missing the invitation link or OTP.";
+      setMessage("The server response is missing the invitation link or OTP.");
       return;
     }
 
-    // Build the invitation link to the viewer page.
     const viewerURL = new URL("viewer.html", window.location.href);
     viewerURL.searchParams.set("invite", result.invitation_token);
-
-    const link = viewerURL.toString();
 
     document.getElementById("resultName").textContent =
       result.viewer.viewer_name;
@@ -228,7 +349,9 @@ async function createInvitation() {
     document.getElementById("resultEmail").textContent =
       result.viewer.email;
 
-    document.getElementById("invitationLink").textContent = link;
+    document.getElementById("invitationLink").textContent =
+      viewerURL.toString();
+
     document.getElementById("viewerOTP").textContent = result.otp;
 
     document.getElementById("invitationResult").style.display = "block";
@@ -236,12 +359,305 @@ async function createInvitation() {
     document.getElementById("viewerName").value = "";
     document.getElementById("viewerEmail").value = "";
 
-    message.textContent = "Invitation created successfully.";
+    setMessage("Invitation created successfully.");
 
   } catch (error) {
-    message.textContent = "Connection error. Please try again.";
+    setMessage(error.message || "Connection error. Please try again.");
   } finally {
     button.disabled = false;
+  }
+}
+
+async function loadRegistrations() {
+  const list = document.getElementById("registrationList");
+  const message = document.getElementById("registrationMessage");
+  const button = document.getElementById("refreshButton");
+
+  button.disabled = true;
+  message.textContent = "Loading registrations...";
+  list.innerHTML = "";
+
+  try {
+    await getAccessToken();
+
+    const { data, error } = await client
+      .from("podiyar_registrations")
+      .select(`
+        id,
+        full_name,
+        email,
+        country,
+        currency,
+        ticket_amount,
+        ticket_display,
+        receipt_path,
+        created_at,
+        status,
+        ocr_status,
+        ocr_text,
+        ocr_error,
+        transaction_reference,
+        transaction_date,
+        transaction_time,
+        transaction_match_status
+      `)
+      .eq("status", "pending")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    if (!data || data.length === 0) {
+      message.textContent = "There are currently no pending registrations.";
+      return;
+    }
+
+    message.textContent = data.length + " pending registration(s).";
+
+    for (const registration of data) {
+      const card = document.createElement("div");
+      card.className = "registration-card";
+
+      const signedResult = await client.storage
+        .from(RECEIPT_BUCKET)
+        .createSignedUrl(registration.receipt_path, 3600);
+
+      let receiptHTML = "";
+
+      if (signedResult.error || !signedResult.data?.signedUrl) {
+        receiptHTML = `
+          <p style="color:#a00">
+            Could not load receipt preview. Please try refreshing.
+          </p>`;
+      } else {
+        const url = escapeHTML(signedResult.data.signedUrl);
+        const path = String(registration.receipt_path || "").toLowerCase();
+
+        if (path.endsWith(".pdf")) {
+          receiptHTML = `
+            <iframe class="pdf-preview"
+              src="${url}"
+              title="Payment receipt PDF">
+            </iframe>
+            <p><a href="${url}" target="_blank" rel="noopener">
+              Open receipt in a new tab
+            </a></p>`;
+        } else {
+          receiptHTML = `
+            <a href="${url}" target="_blank" rel="noopener">
+              <img class="receipt-preview"
+                src="${url}"
+                alt="Payment receipt">
+            </a>`;
+        }
+      }
+
+      const submitted = registration.created_at
+        ? new Date(registration.created_at).toLocaleString()
+        : "Not available";
+
+      let transactionWarning = "";
+
+      if (registration.transaction_match_status === "possible_match") {
+        transactionWarning = `
+          <div class="warning">
+            <strong>Warning: Possible transaction match</strong><br>
+            One or more transaction details match another pending or approved registration.
+            Please check the receipt carefully before making a decision.
+          </div>`;
+      } else if (registration.transaction_match_status === "unreadable") {
+        transactionWarning = `
+          <div class="warning">
+            <strong>Warning: Transaction details unreadable</strong><br>
+            The system could not confidently extract all required transaction details.
+            Please verify the original receipt manually.
+          </div>`;
+      } else if (registration.transaction_match_status === "no_match") {
+        transactionWarning = `
+          <div class="normal-status">
+            No matching transaction details were found in the existing registrations.
+            This does not independently confirm that payment is genuine.
+          </div>`;
+      } else {
+        transactionWarning = `
+          <div class="warning">
+            Transaction verification has not been completed.
+            Please check the receipt manually.
+          </div>`;
+      }
+
+      const transactionDetails = `
+        <div class="details">
+          <p><strong>Transaction reference:</strong>
+            ${escapeHTML(registration.transaction_reference || "Not extracted")}
+          </p>
+          <p><strong>Transaction date:</strong>
+            ${escapeHTML(registration.transaction_date || "Not extracted")}
+          </p>
+          <p><strong>Transaction time:</strong>
+            ${escapeHTML(registration.transaction_time || "Not extracted")}
+          </p>
+          <p><strong>OCR status:</strong>
+            ${escapeHTML(registration.ocr_status || "Not available")}
+          </p>
+        </div>`;
+
+      const ocrHTML = registration.ocr_text
+        ? `<details>
+             <summary>View extracted receipt text</summary>
+             <pre>${escapeHTML(registration.ocr_text)}</pre>
+           </details>`
+        : `<p class="small">No OCR text is available.</p>`;
+
+      card.innerHTML = `
+        <h3>${escapeHTML(registration.full_name)}</h3>
+
+        <div class="details">
+          <p><strong>Email:</strong> ${escapeHTML(registration.email)}</p>
+          <p><strong>Country:</strong> ${escapeHTML(registration.country)}</p>
+          <p><strong>Submitted:</strong> ${escapeHTML(submitted)}</p>
+          <p><strong>Payment amount:</strong>
+            ${escapeHTML(registration.ticket_display ||
+              (registration.currency + " " + registration.ticket_amount))}
+          </p>
+        </div>
+
+        <h4>Payment Receipt</h4>
+        ${receiptHTML}
+
+        <h4>Transaction Verification</h4>
+        ${transactionWarning}
+        ${transactionDetails}
+        ${ocrHTML}
+
+        <div class="action-row">
+          <button class="approve" data-action="approve"
+            data-id="${escapeHTML(registration.id)}">
+            Approve & Send Invitation
+          </button>
+
+          <button class="reject" data-action="reject"
+            data-id="${escapeHTML(registration.id)}">
+            Reject Registration
+          </button>
+        </div>
+      `;
+
+      list.appendChild(card);
+    }
+
+    list.querySelectorAll("button[data-action]").forEach(button => {
+      button.addEventListener("click", async function() {
+        const id = this.dataset.id;
+        const action = this.dataset.action;
+
+        if (action === "approve") {
+          await approveRegistration(id, this);
+        } else if (action === "reject") {
+          await rejectRegistration(id, this);
+        }
+      });
+    });
+
+  } catch (error) {
+    message.textContent =
+      "Could not load registrations: " + (error.message || "Unknown error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function approveRegistration(registrationId, button) {
+  const confirmed = confirm(
+    "Approve this registration?\n\n" +
+    "The system will create the viewing invitation and send the viewer's link and OTP by email."
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  document.getElementById("registrationMessage").textContent =
+    "Approving registration and sending invitation email...";
+
+  try {
+    const accessToken = await getAccessToken();
+
+    const response = await fetch(APPROVE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({
+        registration_id: registrationId
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Approval failed.");
+    }
+
+    document.getElementById("registrationMessage").textContent =
+      result.message || "Registration approved.";
+
+    await loadRegistrations();
+
+  } catch (error) {
+    alert(error.message || "Could not approve registration.");
+    button.disabled = false;
+    button.textContent = "Approve & Send Invitation";
+  }
+}
+
+async function rejectRegistration(registrationId, button) {
+  const confirmed = confirm(
+    "Are you sure you want to reject this registration?"
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  document.getElementById("registrationMessage").textContent =
+    "Rejecting registration...";
+
+  try {
+    const accessToken = await getAccessToken();
+
+    const response = await fetch(REJECT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({
+        registration_id: registrationId
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Rejection failed.");
+    }
+
+    document.getElementById("registrationMessage").textContent =
+      result.message || "Registration rejected.";
+
+    await loadRegistrations();
+
+  } catch (error) {
+    alert(error.message || "Could not reject registration.");
+    button.disabled = false;
+    button.textContent = "Reject Registration";
   }
 }
 
@@ -250,10 +666,9 @@ async function copyText(elementId) {
 
   try {
     await navigator.clipboard.writeText(value);
-    document.getElementById("message").textContent = "Copied successfully.";
+    setMessage("Copied successfully.");
   } catch (error) {
-    document.getElementById("message").textContent =
-      "Copy failed. Please select and copy manually.";
+    setMessage("Copy failed. Please select and copy manually.");
   }
 }
 
@@ -263,8 +678,10 @@ async function logout() {
   document.getElementById("loginPanel").style.display = "block";
   document.getElementById("adminPanel").style.display = "none";
   document.getElementById("invitationResult").style.display = "none";
+  document.getElementById("registrationList").innerHTML = "";
   document.getElementById("adminPassword").value = "";
-  document.getElementById("message").textContent = "Signed out.";
+
+  setMessage("Signed out.");
 }
 
 async function checkSession() {
@@ -272,8 +689,7 @@ async function checkSession() {
 
   if (data.session) {
     showAdmin();
-    document.getElementById("message").textContent =
-      "Administrator session restored.";
+    setMessage("Administrator session restored.");
   }
 }
 
