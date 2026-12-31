@@ -71,8 +71,16 @@ button:disabled {
 
 .refresh {
   background: #365b83;
+  
 }
-
+.summary-button {
+  background: #805b1c;
+  color: white;
+  font-weight: bold;
+  border: 1px solid #d6b45f;
+  padding: 15px;
+  margin-top: 15px;
+}
 #adminPanel, #invitationResult {
   display: none;
 }
@@ -336,6 +344,13 @@ Private Film Screening System
 </div>
 
 <div id="adminPanel">
+
+  <div class="section">
+    <button class="summary-button"
+      onclick="window.open('summary.html', '_blank')">
+      REGISTRATION SUMMARY
+    </button>
+  </div>
 
   <div class="section">
     <h3>Create Viewing Invitation</h3>
