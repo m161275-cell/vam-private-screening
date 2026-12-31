@@ -783,24 +783,45 @@ input[type="file"] {
 
     <div class="success-icon">✓</div>
 
-    <h2 data-i18n="ackTitle">
-      Registration Received
-    </h2>
+   <h2 data-i18n="ackTitle">
+  Registration Received
+</h2>
 
-    <p data-i18n="ackText">
-      Thank you for registering for PODIYAR.
-      Your registration has been received.
-    </p>
+<p data-i18n="ackText">
+  Thank you for registering for PODIYAR.
+  Your registration has been received.
+</p>
 
-    <p data-i18n="ackEmail">
-      After payment verification and approval,
-      your movie viewing link and OTP will be sent
-      to your email within 24 hours.
-    </p>
+<p data-i18n="ackEmail">
+  After payment verification and approval,
+  your movie viewing link and OTP will be sent
+  to your email within 24 hours.
+</p>
 
-    <p class="date" id="submissionDate"></p>
+<p class="date" id="submissionDate"></p>
 
-  </section>
+<div style="margin-top:25px; display:flex; flex-direction:column; gap:12px;">
+
+  <a href="https://www.facebook.com/Visualartmovies"
+     target="_blank"
+     rel="noopener noreferrer"
+     style="display:block; padding:14px; background:#805b1c; color:white; text-decoration:none; text-align:center; font-weight:bold; border-radius:5px;">
+    VISIT VISUAL ART MOVIES
+  </a>
+
+  <button type="button"
+          onclick="window.close(); document.getElementById('closeMessage').style.display='block';"
+          style="padding:14px; background:#222; color:#f3e5b0; border:1px solid #805b1c; font-weight:bold; border-radius:5px; cursor:pointer;">
+    CLOSE THIS PAGE
+  </button>
+
+  <p id="closeMessage" style="display:none; text-align:center;">
+    Please close this browser tab manually.
+  </p>
+
+</div>
+
+</section>
 
 
   <div class="footer">
