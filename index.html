@@ -71,8 +71,8 @@ button:disabled {
 
 .refresh {
   background: #365b83;
-  
 }
+
 .summary-button {
   position: fixed;
   top: 15px;
@@ -89,6 +89,7 @@ button:disabled {
   box-shadow: 0 3px 10px rgba(0,0,0,0.25);
   z-index: 9999;
 }
+
 #adminPanel, #invitationResult {
   display: none;
 }
@@ -248,6 +249,20 @@ button:disabled {
   border-radius: 4px;
   font-size: 12px;
   line-height: 1.5;
+}
+
+/* Prominent manual review warning */
+
+.manual-review-warning {
+  background: #ffe1e1;
+  color: #8b0000;
+  border-left: 5px solid #c62828;
+  padding: 13px;
+  margin: 10px 0;
+  border-radius: 5px;
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: bold;
 }
 
 .normal-status {
@@ -678,27 +693,64 @@ async function loadRegistrations() {
         ? new Date(registration.created_at).toLocaleString()
         : "Not available";
 
+      /* PAYMENT VERIFICATION WARNINGS */
+
       let transactionWarning = "";
 
-      if (registration.transaction_match_status === "possible_match") {
+      const ocrNeedsManualReview =
+        registration.ocr_status === "failed" ||
+        registration.ocr_status === "skipped_large";
+
+      const transactionUnreadable =
+        registration.transaction_match_status === "unreadable";
+
+      if (ocrNeedsManualReview || transactionUnreadable) {
+
+        let reviewReason = "";
+
+        if (registration.ocr_status === "failed") {
+          reviewReason =
+            "The system could not read the attachment using OCR.";
+        } else if (registration.ocr_status === "skipped_large") {
+          reviewReason =
+            "The attachment exceeded the automatic OCR size limit.";
+        }
+
+        if (transactionUnreadable) {
+          reviewReason +=
+            " Transaction details could not be verified automatically.";
+        }
+
+        transactionWarning = `
+          <div class="manual-review-warning">
+            ⚠ MANUAL PAYMENT PROOF REVIEW REQUIRED
+            <br><br>
+            ${escapeHTML(reviewReason)}
+            <br><br>
+            Please open and inspect the original attachment carefully
+            before accepting this registration. Do not assume that
+            payment has been made.
+          </div>`;
+
+      } else if (
+        registration.transaction_match_status === "possible_match"
+      ) {
         transactionWarning = `
           <div class="warning">
             <strong>Possible transaction match.</strong>
             One or more transaction details match another pending or approved
             registration. Please inspect the receipt carefully.
           </div>`;
-      } else if (registration.transaction_match_status === "unreadable") {
-        transactionWarning = `
-          <div class="warning">
-            <strong>Transaction details unreadable.</strong>
-            Please verify the original receipt manually.
-          </div>`;
-      } else if (registration.transaction_match_status === "no_match") {
+
+      } else if (
+        registration.transaction_match_status === "no_match"
+      ) {
         transactionWarning = `
           <div class="normal-status">
             No matching transaction details were found in existing registrations.
             This does not independently confirm that payment is genuine.
           </div>`;
+
       } else {
         transactionWarning = `
           <div class="warning">
