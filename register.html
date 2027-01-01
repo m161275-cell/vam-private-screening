@@ -776,47 +776,53 @@ input[type="file"] {
   </label>
 
   <style>
-    .bank-value {
-      font-size: 21px;
+    .bank-row {
+      font-size: 16px;
+    }
+
+    .bank-row-important .bank-label,
+    .bank-row-important .bank-value {
+      font-size: 16px;
       font-weight: bold;
     }
 
-    .bank-value-small {
+    .bank-row-normal .bank-label,
+    .bank-row-normal .bank-value {
       font-size: 16px;
       font-weight: normal;
     }
   </style>
 
-  <div class="bank-row">
+  <div class="bank-row bank-row-important">
     <span class="bank-label" data-i18n="ticketPrice">Movie Ticket Price</span>
     <span class="bank-value" id="formPrice">Detecting...</span>
   </div>
 
-  <div class="bank-row">
+  <div class="bank-row bank-row-important">
     <span class="bank-label" data-i18n="bankName">Bank Name</span>
     <span class="bank-value">Hatton National Bank</span>
   </div>
 
-  <div class="bank-row">
+  <div class="bank-row bank-row-important">
     <span class="bank-label" data-i18n="accountName">Account Name</span>
     <span class="bank-value">Visual Art Movies</span>
   </div>
 
-  <div class="bank-row">
+  <div class="bank-row bank-row-important">
     <span class="bank-label" data-i18n="accountNumber">Account Number</span>
     <span class="bank-value">057010026957</span>
   </div>
 
-  <div class="bank-row">
+  <div class="bank-row bank-row-normal">
     <span class="bank-label" data-i18n="bankAddress">Bank Address</span>
-    <span class="bank-value bank-value-small">
+    <span class="bank-value">
       No. 120-22, Bazaar Street, Batticaloa, Sri Lanka
     </span>
   </div>
 
-  <div class="bank-row">
+  <div class="bank-row bank-row-normal">
     <span class="bank-label" data-i18n="branchCode">Branch Code</span>
-    <span class="bank-value bank-value-small">057</span>
+    <span class="bank-value">057</span>
   </div>
 
 </div>
