@@ -114,6 +114,62 @@ button:disabled {
   padding-top: 20px;
 }
 
+/* PRICING PANEL */
+
+.pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.pricing-table th,
+.pricing-table td {
+  border: 1px solid #ddd;
+  padding: 11px;
+  text-align: left;
+}
+
+.pricing-table th {
+  background: #292929;
+  color: white;
+}
+
+.pricing-table tr:nth-child(even) {
+  background: #f7f7f7;
+}
+
+.pricing-table input {
+  margin: 0;
+  padding: 9px;
+  width: 100%;
+  min-width: 100px;
+}
+
+.price-save {
+  background: #176b45;
+  margin-top: 15px;
+}
+
+.price-refresh {
+  background: #365b83;
+}
+
+.pricing-note {
+  background: #fff8e8;
+  border-left: 4px solid #d6b45f;
+  padding: 12px;
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#pricingMessage {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-size: 13px;
+}
+
 /* Registration cards */
 
 .registration-card {
@@ -251,8 +307,6 @@ button:disabled {
   line-height: 1.5;
 }
 
-/* Prominent manual review warning */
-
 .manual-review-warning {
   background: #ffe1e1;
   color: #8b0000;
@@ -347,6 +401,12 @@ button:disabled {
     width: 260px;
     max-height: 300px;
   }
+
+  .pricing-table th,
+  .pricing-table td {
+    padding: 7px;
+    font-size: 12px;
+  }
 }
 </style>
 </head>
@@ -418,6 +478,50 @@ Private Film Screening System
     </div>
   </div>
 
+  <!-- NEW TICKET PRICING MANAGEMENT SECTION -->
+
+  <div class="section" id="pricingSection">
+    <h3>PODIYAR Ticket Pricing Management</h3>
+
+    <p style="text-align:center;color:#777">
+      Manage ticket prices for the different country categories.
+    </p>
+
+    <div class="pricing-note">
+      All prices entered here are in Sri Lankan Rupees (LKR).
+      The public registration page will automatically convert
+      the saved price into the visitor's local currency.
+    </div>
+
+    <button class="price-refresh" id="loadPricesButton"
+      onclick="loadTicketPrices()">
+      Refresh Prices
+    </button>
+
+    <div style="overflow-x:auto">
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Ticket Price (LKR)</th>
+          </tr>
+        </thead>
+        <tbody id="pricingTableBody">
+          <tr>
+            <td colspan="2">Loading prices...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <button class="price-save" id="savePricesButton"
+      onclick="saveTicketPrices()">
+      SAVE ALL PRICES
+    </button>
+
+    <p id="pricingMessage"></p>
+  </div>
+
   <div class="section">
     <h3>PODIYAR Registration Management</h3>
     <p style="text-align:center;color:#777">
@@ -464,6 +568,21 @@ const client = supabase.createClient(
   SUPABASE_KEY
 );
 
+/* TICKET PRICING CATEGORIES */
+
+const PRICE_CATEGORIES = [
+  "Sri Lanka",
+  "Africa",
+  "Australia",
+  "Canada",
+  "Europe",
+  "India",
+  "Middle East",
+  "South Asia",
+  "USA",
+  "Other Countries"
+];
+
 function setMessage(text) {
   document.getElementById("message").textContent = text;
 }
@@ -489,6 +608,8 @@ async function getAccessToken() {
 
   return data.session.access_token;
 }
+
+/* LOGIN */
 
 async function login() {
   const message = document.getElementById("message");
@@ -522,8 +643,190 @@ function showAdmin() {
   document.getElementById("loginPanel").style.display = "none";
   document.getElementById("adminPanel").style.display = "block";
 
+  loadTicketPrices();
   loadRegistrations();
 }
+
+/* TICKET PRICING MANAGEMENT */
+
+async function loadTicketPrices() {
+  const body = document.getElementById("pricingTableBody");
+  const message = document.getElementById("pricingMessage");
+  const button = document.getElementById("loadPricesButton");
+
+  button.disabled = true;
+  message.textContent = "Loading ticket prices...";
+
+  body.innerHTML = `
+    <tr>
+      <td colspan="2">Loading prices...</td>
+    </tr>
+  `;
+
+  try {
+    await getAccessToken();
+
+    const { data, error } = await client
+      .from("podiyar_ticket_prices")
+      .select("category, price_lkr");
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const priceMap = {};
+
+    for (const row of data || []) {
+      priceMap[row.category] = row.price_lkr;
+    }
+
+    body.innerHTML = "";
+
+    for (const category of PRICE_CATEGORIES) {
+      if (priceMap[category] === undefined) {
+        throw new Error(
+          "The pricing database is missing the category: " + category
+        );
+      }
+
+      const row = document.createElement("tr");
+
+      const categoryCell = document.createElement("td");
+      categoryCell.textContent = category;
+
+      const priceCell = document.createElement("td");
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "1";
+      input.step = "0.01";
+      input.required = true;
+      input.value = Number(priceMap[category]).toFixed(2);
+      input.dataset.category = category;
+      input.className = "ticket-price-input";
+      input.setAttribute(
+        "aria-label",
+        category + " ticket price in LKR"
+      );
+
+      priceCell.appendChild(input);
+      row.appendChild(categoryCell);
+      row.appendChild(priceCell);
+
+      body.appendChild(row);
+    }
+
+    message.textContent =
+      "All 10 ticket pricing categories loaded successfully.";
+
+  } catch (error) {
+    body.innerHTML = `
+      <tr>
+        <td colspan="2">Could not load prices.</td>
+      </tr>
+    `;
+
+    message.textContent =
+      "Pricing error: " + (error.message || "Unknown error");
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function saveTicketPrices() {
+  const button = document.getElementById("savePricesButton");
+  const message = document.getElementById("pricingMessage");
+
+  const inputs = Array.from(
+    document.querySelectorAll(".ticket-price-input")
+  );
+
+  if (inputs.length !== PRICE_CATEGORIES.length) {
+    message.textContent =
+      "Please refresh the prices before saving.";
+    return;
+  }
+
+  const prices = [];
+
+  for (const category of PRICE_CATEGORIES) {
+    const input = inputs.find(
+      item => item.dataset.category === category
+    );
+
+    if (!input) {
+      message.textContent =
+        "Missing price field for " + category + ".";
+      return;
+    }
+
+    const price = Number(input.value);
+
+    if (!Number.isFinite(price) || price <= 0) {
+      message.textContent =
+        "Please enter a valid price greater than zero for " +
+        category + ".";
+      input.focus();
+      return;
+    }
+
+    if (price > 100000000) {
+      message.textContent =
+        "The price entered for " + category + " is too high.";
+      input.focus();
+      return;
+    }
+
+    prices.push({
+      category: category,
+      price_lkr: price,
+      updated_at: new Date().toISOString()
+    });
+  }
+
+  const confirmed = confirm(
+    "Save the new ticket prices for all 10 categories?\n\n" +
+    "The public registration page will use these prices."
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  message.textContent = "Saving ticket prices...";
+
+  try {
+    await getAccessToken();
+
+    const { error } = await client
+      .from("podiyar_ticket_prices")
+      .upsert(prices, {
+        onConflict: "category"
+      });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    message.textContent =
+      "All 10 ticket prices have been saved successfully.";
+
+    await loadTicketPrices();
+
+    message.textContent =
+      "All 10 ticket prices have been saved successfully.";
+
+  } catch (error) {
+    message.textContent =
+      "Could not save ticket prices: " +
+      (error.message || "Unknown error");
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/* CREATE VIEWING INVITATION */
 
 async function createInvitation() {
   const button = document.getElementById("createButton");
@@ -592,6 +895,8 @@ async function createInvitation() {
     button.disabled = false;
   }
 }
+
+/* REGISTRATION MANAGEMENT */
 
 async function loadRegistrations() {
   const list = document.getElementById("registrationList");
@@ -692,8 +997,6 @@ async function loadRegistrations() {
       const submitted = registration.created_at
         ? new Date(registration.created_at).toLocaleString()
         : "Not available";
-
-      /* PAYMENT VERIFICATION WARNINGS */
 
       let transactionWarning = "";
 
@@ -864,6 +1167,8 @@ async function loadRegistrations() {
   }
 }
 
+/* APPROVE REGISTRATION */
+
 async function approveRegistration(registrationId, button) {
   const confirmed = confirm(
     "Accept this registration?\n\n" +
@@ -911,6 +1216,8 @@ async function approveRegistration(registrationId, button) {
   }
 }
 
+/* REJECT REGISTRATION */
+
 async function rejectRegistration(registrationId, button) {
   const confirmed = confirm(
     "Are you sure you want to reject this registration?"
@@ -957,6 +1264,8 @@ async function rejectRegistration(registrationId, button) {
   }
 }
 
+/* COPY */
+
 async function copyText(elementId) {
   const value = document.getElementById(elementId).textContent;
 
@@ -967,6 +1276,8 @@ async function copyText(elementId) {
     setMessage("Copy failed. Please select and copy manually.");
   }
 }
+
+/* LOGOUT */
 
 async function logout() {
   await client.auth.signOut();
@@ -979,6 +1290,8 @@ async function logout() {
 
   setMessage("Signed out.");
 }
+
+/* RESTORE SESSION */
 
 async function checkSession() {
   const { data } = await client.auth.getSession();
