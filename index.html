@@ -5,1304 +5,675 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Visual Art Movies - Private Screening</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;color:#222;padding-top:150px}
+button{cursor:pointer;border:0;border-radius:5px;padding:9px 13px;font-weight:bold}
+button:disabled{opacity:.55;cursor:not-allowed}
+input{padding:9px;border:1px solid #bbb;border-radius:5px;min-width:0}
+.hidden{display:none!important}
+
+/* FIXED HEADER */
+#adminHeader{
+ position:fixed;top:0;left:0;right:0;z-index:1000;
+ background:#080808;color:white;padding:9px 18px;
+ box-shadow:0 2px 8px #0005
 }
+.headerTop{display:flex;align-items:center;gap:13px;min-height:48px}
+.logo{width:48px;height:48px;object-fit:contain}
+.brand{display:flex;flex-direction:column;gap:3px}
+.brand strong{font-size:17px;letter-spacing:1px}
+.brand span{font-size:12px;color:#d5d5d5}
+.headerActions{margin-left:auto;display:flex;flex-direction:column;gap:5px}
+.headerActions button{font-size:11px;padding:6px 10px}
+.summaryBtn{background:#d6b45f;color:#111}
+.logoutBtn{background:#444;color:white}
 
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f4f4;
-  margin: 0;
-  padding: 20px;
+/* INVITATION AREA */
+.inviteBar{
+ display:flex;align-items:center;gap:7px;margin-top:8px;
+ padding-top:7px;border-top:1px solid #333;flex-wrap:wrap
 }
-
-.container {
-  max-width: 1100px;
-  margin: 25px auto;
-  background: white;
-  padding: 25px;
-  border-radius: 10px;
-  box-shadow: 0 2px 12px #ccc;
+.inviteBar input{height:31px;font-size:12px;width:180px}
+.inviteBar button{height:31px;font-size:11px;padding:5px 10px}
+.createBtn{background:#d6b45f;color:#111}
+.inviteResult{
+ display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+ font-size:11px;color:#f3e5bd
 }
+.inviteResult input{width:190px;background:#eee;color:#222}
+.copyBtn{background:#444;color:white}
+.copyBtn.copied{background:#238548;transform:scale(1.06)}
+.copyBtn{transition:transform .18s,background .18s}
 
-h2, h3 {
-  text-align: center;
+/* LOGIN */
+.loginWrap{max-width:420px;margin:45px auto;padding:25px}
+.panel{background:white;border-radius:9px;padding:22px;box-shadow:0 2px 12px #0001}
+.loginWrap h2{text-align:center}
+.loginWrap input{width:100%;margin:7px 0}
+.loginWrap button{width:100%;background:#111;color:white;margin-top:10px}
+
+/* MAIN CONTENT */
+main{max-width:1150px;margin:20px auto;padding:0 16px 50px}
+h2.mainHeading{font-size:22px;margin:15px 0 18px}
+.refreshBtn{background:#222;color:white;margin-bottom:15px}
+.message{margin:10px 0;padding:10px;border-radius:5px;background:#eee}
+.registration-card{
+ background:white;border-radius:8px;padding:17px;margin-bottom:16px;
+ box-shadow:0 2px 8px #0001;border-left:4px solid #d6b45f
 }
-
-input, button {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0;
-  font-size: 15px;
+.cardTop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.registration-card h3{margin:0 0 10px}
+.details{font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+.receiptArea{margin-top:13px;padding:12px;background:#f7f7f7;border-radius:6px}
+.receiptImage{
+ max-width:230px;max-height:230px;object-fit:contain;
+ display:block;margin-top:8px;cursor:zoom-in;
+ transition:transform .2s;transform-origin:left top
 }
+.receiptImage:hover{transform:scale(1.5);position:relative;z-index:5}
+.pdfLink{display:inline-block;margin-top:8px}
+.actionRow{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+.acceptBtn{background:#218838;color:white}
+.rejectBtn{background:#c82333;color:white}
+.warning{background:#fff0d6;padding:9px;border-radius:5px;margin-top:8px;font-size:12px}
+.good{color:#16803a;font-weight:bold}
+.bad{color:#b42318;font-weight:bold}
+.muted{color:#666}
 
-input {
-  border: 1px solid #ccc;
-  border-radius: 5px;
+/* FLOATING PRICING */
+#pricingToggle{
+ position:fixed;right:20px;bottom:20px;z-index:1100;
+ background:#111;color:#e8c66d;border:1px solid #d6b45f;
+ border-radius:30px;padding:13px 18px;box-shadow:0 3px 12px #0004
 }
-
-button {
-  background: #222;
-  color: white;
-  border: 0;
-  border-radius: 5px;
-  cursor: pointer;
+#pricingPanel{
+ position:fixed;right:20px;bottom:78px;z-index:1101;
+ width:min(390px,calc(100vw - 30px));max-height:75vh;
+ overflow:auto;background:white;border-radius:10px;
+ box-shadow:0 5px 25px #0005;padding:17px
 }
-
-button:disabled {
-  opacity: 0.5;
-  cursor: wait;
+.pricingHeader{display:flex;justify-content:space-between;align-items:center}
+.pricingHeader h3{margin:0}
+.closePricing{background:#eee}
+.priceRow{
+ display:grid;grid-template-columns:1fr 125px;gap:10px;
+ align-items:center;padding:8px 0;border-bottom:1px solid #eee;
+ font-size:13px
 }
+.priceRow input{width:100%;text-align:right}
+.priceActions{display:flex;gap:8px;margin-top:15px}
+.savePrices{background:#111;color:#e8c66d;flex:1}
+#priceMessage{font-size:12px;margin-top:10px}
 
-.copy {
-  background: #176b45;
+/* MOBILE */
+@media(max-width:700px){
+ body{padding-top:205px}
+ #adminHeader{padding:7px 9px}
+ .headerTop{gap:8px}
+ .logo{width:39px;height:39px}
+ .brand strong{font-size:13px}
+ .brand span{font-size:10px}
+ .headerActions button{font-size:9px;padding:5px 7px}
+ .inviteBar{gap:5px}
+ .inviteBar input{width:calc(50% - 5px);flex:1}
+ .inviteBar button{font-size:10px}
+ .inviteResult{width:100%;gap:5px}
+ .inviteResult input{width:calc(100% - 90px);flex:1}
+ main{margin-top:14px;padding:0 10px 45px}
+ .registration-card{padding:12px}
+ .receiptImage:hover{transform:none}
+ #pricingToggle{right:12px;bottom:12px}
+ #pricingPanel{right:10px;bottom:65px}
 }
-
-.approve {
-  background: #176b45;
-}
-
-.reject {
-  background: #a52a2a;
-}
-
-.refresh {
-  background: #365b83;
-}
-
-.summary-button {
-  position: fixed;
-  top: 15px;
-  left: 15px;
-  width: auto;
-  padding: 10px 15px;
-  margin: 0;
-  background: #805b1c;
-  color: white;
-  font-size: 12px;
-  font-weight: bold;
-  border: 1px solid #d6b45f;
-  border-radius: 6px;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.25);
-  z-index: 9999;
-}
-
-#adminPanel, #invitationResult {
-  display: none;
-}
-
-#message {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-}
-
-.result {
-  background: #f0f0f0;
-  padding: 12px;
-  margin-top: 12px;
-  border-radius: 6px;
-  overflow-wrap: anywhere;
-}
-
-.section {
-  border-top: 1px solid #ddd;
-  margin-top: 30px;
-  padding-top: 20px;
-}
-
-/* PRICING PANEL */
-
-.pricing-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-}
-
-.pricing-table th,
-.pricing-table td {
-  border: 1px solid #ddd;
-  padding: 11px;
-  text-align: left;
-}
-
-.pricing-table th {
-  background: #292929;
-  color: white;
-}
-
-.pricing-table tr:nth-child(even) {
-  background: #f7f7f7;
-}
-
-.pricing-table input {
-  margin: 0;
-  padding: 9px;
-  width: 100%;
-  min-width: 100px;
-}
-
-.price-save {
-  background: #176b45;
-  margin-top: 15px;
-}
-
-.price-refresh {
-  background: #365b83;
-}
-
-.pricing-note {
-  background: #fff8e8;
-  border-left: 4px solid #d6b45f;
-  padding: 12px;
-  margin: 12px 0;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-#pricingMessage {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-  font-size: 13px;
-}
-
-/* Registration cards */
-
-.registration-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(150px, 220px) 125px;
-  gap: 18px;
-  align-items: center;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 15px;
-  margin: 14px 0;
-  background: #fff;
-  position: relative;
-}
-
-.applicant-details {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.applicant-name {
-  font-size: 17px;
-  font-weight: bold;
-  text-transform: uppercase;
-  margin: 0 0 12px;
-  color: #222;
-}
-
-.applicant-details p {
-  margin: 7px 0;
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.receipt-section {
-  min-width: 0;
-  text-align: center;
-}
-
-.receipt-title {
-  font-size: 13px;
-  font-weight: bold;
-  margin-bottom: 8px;
-}
-
-.receipt-link {
-  display: block;
-  position: relative;
-  text-decoration: none;
-}
-
-.receipt-thumbnail {
-  display: block;
-  width: 100%;
-  height: 125px;
-  object-fit: contain;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  background: #f3f3f3;
-  cursor: zoom-in;
-}
-
-.receipt-hover {
-  display: none;
-  position: absolute;
-  width: 360px;
-  max-width: 70vw;
-  max-height: 420px;
-  object-fit: contain;
-  padding: 6px;
-  background: white;
-  border: 1px solid #bbb;
-  border-radius: 7px;
-  box-shadow: 0 5px 22px rgba(0,0,0,0.3);
-  z-index: 100;
-  left: 50%;
-  bottom: 100%;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.receipt-link:hover .receipt-hover,
-.receipt-link:focus .receipt-hover {
-  display: block;
-}
-
-.receipt-hint {
-  display: block;
-  color: #777;
-  font-size: 11px;
-  margin-top: 6px;
-}
-
-.pdf-receipt {
-  height: 125px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  background: #f3f3f3;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  color: #333;
-  text-decoration: none;
-  font-size: 13px;
-}
-
-.pdf-receipt strong {
-  font-size: 28px;
-  color: #a52a2a;
-}
-
-.action-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.action-buttons button {
-  margin: 0;
-  padding: 11px 6px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.warning {
-  background: #fff0d5;
-  color: #805000;
-  border-left: 4px solid #d99a24;
-  padding: 10px;
-  margin: 10px 0;
-  border-radius: 4px;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.manual-review-warning {
-  background: #ffe1e1;
-  color: #8b0000;
-  border-left: 5px solid #c62828;
-  padding: 13px;
-  margin: 10px 0;
-  border-radius: 5px;
-  font-size: 13px;
-  line-height: 1.6;
-  font-weight: bold;
-}
-
-.normal-status {
-  background: #e8f5ed;
-  color: #176b45;
-  padding: 10px;
-  margin: 10px 0;
-  border-radius: 4px;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.verification-details {
-  grid-column: 1 / -1;
-  border-top: 1px solid #eee;
-  padding-top: 10px;
-}
-
-.verification-details details {
-  margin-top: 8px;
-  font-size: 12px;
-}
-
-.verification-details pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: #f5f5f5;
-  padding: 10px;
-  border-radius: 5px;
-  font-size: 12px;
-}
-
-.small {
-  font-size: 12px;
-  color: #777;
-}
-
-@media (max-width: 650px) {
-  body {
-    padding: 8px;
-  }
-
-  .container {
-    padding: 14px;
-    margin: 10px auto;
-  }
-
-  .registration-card {
-    grid-template-columns: minmax(0, 1fr) 105px;
-    gap: 12px;
-    padding: 12px;
-  }
-
-  .applicant-details {
-    grid-column: 1;
-  }
-
-  .receipt-section {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .receipt-thumbnail,
-  .pdf-receipt {
-    height: 100px;
-  }
-
-  .action-buttons {
-    grid-column: 1 / -1;
-    flex-direction: row;
-  }
-
-  .action-buttons button {
-    flex: 1;
-  }
-
-  .verification-details {
-    grid-column: 1 / -1;
-  }
-
-  .receipt-hover {
-    width: 260px;
-    max-height: 300px;
-  }
-
-  .pricing-table th,
-  .pricing-table td {
-    padding: 7px;
-    font-size: 12px;
-  }
+@media(max-width:380px){
+ body{padding-top:225px}
+ .brand strong{font-size:11px}
+ .headerActions button{font-size:8px}
 }
 </style>
 </head>
 
 <body>
-<div class="container">
 
-<h2>VISUAL ART MOVIES</h2>
-<p style="text-align:center;color:#777">
-Private Film Screening System
-</p>
-
-<div id="loginPanel">
-  <h3>Administrator Login</h3>
-  <input id="adminEmail" type="email" placeholder="Administrator email">
-  <input id="adminPassword" type="password" placeholder="Password">
-  <button id="loginButton" onclick="login()">Sign In</button>
+<!-- LOGIN -->
+<div id="loginPanel" class="loginWrap panel">
+ <h2>VISUAL ART MOVIES</h2>
+ <p style="text-align:center">Administrator Login</p>
+ <input type="email" id="adminEmail" placeholder="Administrator email">
+ <input type="password" id="adminPassword" placeholder="Password">
+ <button id="loginButton" onclick="login()">Sign In</button>
+ <div id="loginMessage" class="message hidden"></div>
 </div>
 
-<div id="adminPanel">
-
-  <div class="section">
-    <button class="summary-button"
-      onclick="window.open('summary.html', '_blank')">
-      REGISTRATION SUMMARY
-    </button>
+<!-- ADMIN HEADER -->
+<header id="adminHeader" class="hidden">
+ <div class="headerTop">
+  <img src="vam-logo.png" class="logo" alt="VAM Logo">
+  <div class="brand">
+   <strong>VISUAL ART MOVIES</strong>
+   <span>Personal Screening Portal</span>
   </div>
-
-  <div class="section">
-    <h3>Create Viewing Invitation</h3>
-
-    <input id="viewerName" placeholder="Viewer's full name">
-    <input id="viewerEmail" type="email" placeholder="Viewer's email address">
-
-    <button id="createButton" onclick="createInvitation()">
-      Create Invitation
-    </button>
-
-    <div id="invitationResult">
-      <h3>Invitation Created Successfully</h3>
-
-      <div class="result">
-        <strong>Viewer:</strong>
-        <p id="resultName"></p>
-        <strong>Email:</strong>
-        <p id="resultEmail"></p>
-      </div>
-
-      <div class="result">
-        <strong>Individual Invitation Link:</strong>
-        <p id="invitationLink"></p>
-        <button class="copy" onclick="copyText('invitationLink')">
-          Copy Invitation Link
-        </button>
-      </div>
-
-      <div class="result">
-        <strong>Viewer OTP:</strong>
-        <h2 id="viewerOTP"></h2>
-        <button class="copy" onclick="copyText('viewerOTP')">
-          Copy OTP
-        </button>
-      </div>
-
-      <p style="color:#a00">
-        Keep the invitation link and OTP private.
-        Send them only to the intended viewer.
-      </p>
-    </div>
+  <div class="headerActions">
+   <button class="summaryBtn" onclick="window.open('summary.html','_blank')">
+    Registration Summary
+   </button>
+   <button class="logoutBtn" onclick="logout()">Sign Out</button>
   </div>
+ </div>
 
-  <!-- NEW TICKET PRICING MANAGEMENT SECTION -->
+ <div class="inviteBar">
+  <input id="viewerName" type="text" placeholder="Viewer full name">
+  <input id="viewerEmail" type="email" placeholder="Viewer email">
+  <button class="createBtn" id="createButton" onclick="createInvitation()">Create Invitation</button>
 
-  <div class="section" id="pricingSection">
-    <h3>PODIYAR Ticket Pricing Management</h3>
-
-    <p style="text-align:center;color:#777">
-      Manage ticket prices for the different country categories.
-    </p>
-
-    <div class="pricing-note">
-      All prices entered here are in Sri Lankan Rupees (LKR).
-      The public registration page will automatically convert
-      the saved price into the visitor's local currency.
-    </div>
-
-    <button class="price-refresh" id="loadPricesButton"
-      onclick="loadTicketPrices()">
-      Refresh Prices
-    </button>
-
-    <div style="overflow-x:auto">
-      <table class="pricing-table">
-        <thead>
-          <tr>
-            <th>Category</th>
-            <th>Ticket Price (LKR)</th>
-          </tr>
-        </thead>
-        <tbody id="pricingTableBody">
-          <tr>
-            <td colspan="2">Loading prices...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <button class="price-save" id="savePricesButton"
-      onclick="saveTicketPrices()">
-      SAVE ALL PRICES
-    </button>
-
-    <p id="pricingMessage"></p>
+  <div id="invitationResult" class="inviteResult hidden">
+   <span>Link:</span>
+   <input id="invitationLink" readonly>
+   <button class="copyBtn" onclick="copyText('invitationLink',this)">Copy Link</button>
+   <span>OTP:</span>
+   <input id="viewerOTP" readonly style="width:90px">
+   <button class="copyBtn" onclick="copyText('viewerOTP',this)">Copy OTP</button>
   </div>
+ </div>
+</header>
 
-  <div class="section">
-    <h3>PODIYAR Registration Management</h3>
-    <p style="text-align:center;color:#777">
-      Review payment receipts and manage registrations.
-    </p>
+<!-- REGISTRATION MANAGEMENT -->
+<main id="adminPanel" class="hidden">
+ <h2 class="mainHeading">PODIYAR Registration Management</h2>
+ <button class="refreshBtn" onclick="loadRegistrations()">Refresh Registrations</button>
+ <div id="registrationMessage" class="message">Loading registrations...</div>
+ <div id="registrationList"></div>
+</main>
 
-    <button class="refresh" id="refreshButton" onclick="loadRegistrations()">
-      Refresh Registrations
-    </button>
+<!-- FLOATING PRICE CONTROL -->
+<button id="pricingToggle" class="hidden" onclick="togglePricing()">Ticket Pricing</button>
 
-    <p id="registrationMessage"></p>
-    <div id="registrationList"></div>
-  </div>
-
-  <div class="section">
-    <button onclick="logout()">Sign Out</button>
-  </div>
-
-</div>
-
-<p id="message"></p>
+<div id="pricingPanel" class="hidden">
+ <div class="pricingHeader">
+  <h3>Ticket Pricing</h3>
+  <button class="closePricing" onclick="togglePricing()">✕</button>
+ </div>
+ <p style="font-size:12px;color:#666">
+  Set the base ticket price in Sri Lankan Rupees (LKR).
+ </p>
+ <div id="priceRows"></div>
+ <div class="priceActions">
+  <button class="savePrices" onclick="savePrices()">Save Changes</button>
+  <button onclick="loadPrices()" style="background:#eee">Refresh</button>
+ </div>
+ <div id="priceMessage"></div>
 </div>
 
 <script>
-const SUPABASE_URL =
-  "https://madiqnczdlilzuocsbxu.supabase.co";
+/* SUPABASE CONFIGURATION */
+const SUPABASE_URL = "https://madiqnczdlilzuocsbxu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kRtrJUzOnmGLXZaZwfi6Cw_Y3mlJ-JY";
 
-const SUPABASE_KEY =
-  "sb_publishable_kRtrJUzOnmGLXZaZwfi6Cw_Y3mlJ-JY";
-
-const FUNCTION_URL =
-  SUPABASE_URL + "/functions/v1/create-invitation";
-
-const APPROVE_URL =
-  SUPABASE_URL + "/functions/v1/approve-screening-registration";
-
-const REJECT_URL =
-  SUPABASE_URL + "/functions/v1/reject-screening-registration";
-
+const FUNCTION_URL = SUPABASE_URL + "/functions/v1/create-invitation";
+const APPROVE_URL = SUPABASE_URL + "/functions/v1/approve-screening-registration";
+const REJECT_URL = SUPABASE_URL + "/functions/v1/reject-screening-registration";
 const RECEIPT_BUCKET = "registration-payment-proofs";
 
-const client = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-/* TICKET PRICING CATEGORIES */
+let currentSession = null;
 
 const PRICE_CATEGORIES = [
-  "Sri Lanka",
-  "Africa",
-  "Australia",
-  "Canada",
-  "Europe",
-  "India",
-  "Middle East",
-  "South Asia",
-  "USA",
-  "Other Countries"
+ "Sri Lanka",
+ "Africa",
+ "Australia",
+ "Canada",
+ "Europe",
+ "India",
+ "Middle East",
+ "South Asia",
+ "USA",
+ "Other Countries"
 ];
 
-function setMessage(text) {
-  document.getElementById("message").textContent = text;
+let currentPrices = {};
+
+function setMessage(id,message,isError=false){
+ const el=document.getElementById(id);
+ el.textContent=message;
+ el.classList.remove("hidden");
+ el.style.color=isError?"#b42318":"#222";
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, function(char) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[char];
-  });
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
 }
 
-async function getAccessToken() {
-  const { data, error } = await client.auth.getSession();
-
-  if (error || !data.session) {
-    throw new Error("Your administrator session has expired. Please sign in again.");
-  }
-
-  return data.session.access_token;
+async function getAccessToken(){
+ if(!currentSession){
+  const {data}=await supabaseClient.auth.getSession();
+  currentSession=data.session;
+ }
+ return currentSession?.access_token;
 }
 
-/* LOGIN */
+/* LOGIN AND SESSION */
+async function login(){
+ const email=document.getElementById("adminEmail").value.trim();
+ const password=document.getElementById("adminPassword").value;
 
-async function login() {
-  const message = document.getElementById("message");
-  const button = document.getElementById("loginButton");
+ if(!email||!password){
+  setMessage("loginMessage","Please enter your email and password.",true);
+  return;
+ }
 
-  button.disabled = true;
-  message.textContent = "Signing in...";
+ document.getElementById("loginButton").disabled=true;
+ setMessage("loginMessage","Signing in...");
 
-  try {
-    const { error } = await client.auth.signInWithPassword({
-      email: document.getElementById("adminEmail").value.trim(),
-      password: document.getElementById("adminPassword").value
-    });
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ document.getElementById("loginButton").disabled=false;
 
-    if (error) {
-      message.textContent = "Login failed: " + error.message;
-      return;
-    }
+ if(error){
+  setMessage("loginMessage",error.message,true);
+  return;
+ }
 
-    showAdmin();
-    message.textContent = "Administrator login successful.";
-
-  } catch (error) {
-    message.textContent = "Connection error. Please try again.";
-  } finally {
-    button.disabled = false;
-  }
+ currentSession=data.session;
+ await showAdmin();
 }
 
-function showAdmin() {
-  document.getElementById("loginPanel").style.display = "none";
-  document.getElementById("adminPanel").style.display = "block";
+async function showAdmin(){
+ document.getElementById("loginPanel").classList.add("hidden");
+ document.getElementById("adminHeader").classList.remove("hidden");
+ document.getElementById("adminPanel").classList.remove("hidden");
+ document.getElementById("pricingToggle").classList.remove("hidden");
 
-  loadTicketPrices();
-  loadRegistrations();
+ await loadRegistrations();
 }
 
-/* TICKET PRICING MANAGEMENT */
+async function checkSession(){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error||!data.session)return;
 
-async function loadTicketPrices() {
-  const body = document.getElementById("pricingTableBody");
-  const message = document.getElementById("pricingMessage");
-  const button = document.getElementById("loadPricesButton");
-
-  button.disabled = true;
-  message.textContent = "Loading ticket prices...";
-
-  body.innerHTML = `
-    <tr>
-      <td colspan="2">Loading prices...</td>
-    </tr>
-  `;
-
-  try {
-    await getAccessToken();
-
-    const { data, error } = await client
-      .from("podiyar_ticket_prices")
-      .select("category, price_lkr");
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    const priceMap = {};
-
-    for (const row of data || []) {
-      priceMap[row.category] = row.price_lkr;
-    }
-
-    body.innerHTML = "";
-
-    for (const category of PRICE_CATEGORIES) {
-      if (priceMap[category] === undefined) {
-        throw new Error(
-          "The pricing database is missing the category: " + category
-        );
-      }
-
-      const row = document.createElement("tr");
-
-      const categoryCell = document.createElement("td");
-      categoryCell.textContent = category;
-
-      const priceCell = document.createElement("td");
-
-      const input = document.createElement("input");
-      input.type = "number";
-      input.min = "1";
-      input.step = "0.01";
-      input.required = true;
-      input.value = Number(priceMap[category]).toFixed(2);
-      input.dataset.category = category;
-      input.className = "ticket-price-input";
-      input.setAttribute(
-        "aria-label",
-        category + " ticket price in LKR"
-      );
-
-      priceCell.appendChild(input);
-      row.appendChild(categoryCell);
-      row.appendChild(priceCell);
-
-      body.appendChild(row);
-    }
-
-    message.textContent =
-      "All 10 ticket pricing categories loaded successfully.";
-
-  } catch (error) {
-    body.innerHTML = `
-      <tr>
-        <td colspan="2">Could not load prices.</td>
-      </tr>
-    `;
-
-    message.textContent =
-      "Pricing error: " + (error.message || "Unknown error");
-
-  } finally {
-    button.disabled = false;
-  }
+ currentSession=data.session;
+ await showAdmin();
 }
 
-async function saveTicketPrices() {
-  const button = document.getElementById("savePricesButton");
-  const message = document.getElementById("pricingMessage");
-
-  const inputs = Array.from(
-    document.querySelectorAll(".ticket-price-input")
-  );
-
-  if (inputs.length !== PRICE_CATEGORIES.length) {
-    message.textContent =
-      "Please refresh the prices before saving.";
-    return;
-  }
-
-  const prices = [];
-
-  for (const category of PRICE_CATEGORIES) {
-    const input = inputs.find(
-      item => item.dataset.category === category
-    );
-
-    if (!input) {
-      message.textContent =
-        "Missing price field for " + category + ".";
-      return;
-    }
-
-    const price = Number(input.value);
-
-    if (!Number.isFinite(price) || price <= 0) {
-      message.textContent =
-        "Please enter a valid price greater than zero for " +
-        category + ".";
-      input.focus();
-      return;
-    }
-
-    if (price > 100000000) {
-      message.textContent =
-        "The price entered for " + category + " is too high.";
-      input.focus();
-      return;
-    }
-
-    prices.push({
-      category: category,
-      price_lkr: price,
-      updated_at: new Date().toISOString()
-    });
-  }
-
-  const confirmed = confirm(
-    "Save the new ticket prices for all 10 categories?\n\n" +
-    "The public registration page will use these prices."
-  );
-
-  if (!confirmed) return;
-
-  button.disabled = true;
-  message.textContent = "Saving ticket prices...";
-
-  try {
-    await getAccessToken();
-
-    const { error } = await client
-      .from("podiyar_ticket_prices")
-      .upsert(prices, {
-        onConflict: "category"
-      });
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    message.textContent =
-      "All 10 ticket prices have been saved successfully.";
-
-    await loadTicketPrices();
-
-    message.textContent =
-      "All 10 ticket prices have been saved successfully.";
-
-  } catch (error) {
-    message.textContent =
-      "Could not save ticket prices: " +
-      (error.message || "Unknown error");
-
-  } finally {
-    button.disabled = false;
-  }
-}
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+ currentSession=session;
+ if(!session){
+  document.getElementById("adminHeader").classList.add("hidden");
+  document.getElementById("adminPanel").classList.add("hidden");
+  document.getElementById("pricingToggle").classList.add("hidden");
+  document.getElementById("pricingPanel").classList.add("hidden");
+  document.getElementById("loginPanel").classList.remove("hidden");
+ }
+});
 
 /* CREATE VIEWING INVITATION */
+async function createInvitation(){
+ const name=document.getElementById("viewerName").value.trim();
+ const email=document.getElementById("viewerEmail").value.trim();
 
-async function createInvitation() {
-  const button = document.getElementById("createButton");
+ if(!name||!email){
+  alert("Please enter the viewer's name and email.");
+  return;
+ }
 
-  const name = document.getElementById("viewerName").value.trim();
-  const email = document.getElementById("viewerEmail").value.trim();
+ const button=document.getElementById("createButton");
+ button.disabled=true;
+ button.textContent="Creating...";
 
-  if (!name || !email) {
-    setMessage("Please enter the viewer's name and email.");
-    return;
+ try{
+  const token=await getAccessToken();
+
+  const response=await fetch(FUNCTION_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+token
+   },
+   body:JSON.stringify({name,email})
+  });
+
+  const result=await response.json();
+
+  if(!response.ok||!result.invitation_token||!result.otp||!result.viewer){
+   throw new Error(result.error||result.message||"Invitation could not be created.");
   }
 
-  button.disabled = true;
-  setMessage("Creating invitation...");
-  document.getElementById("invitationResult").style.display = "none";
+  const link=window.location.origin+
+   window.location.pathname.replace(/index\.html?$/i,"")+
+   "viewer.html?invite="+encodeURIComponent(result.invitation_token);
 
-  try {
-    const accessToken = await getAccessToken();
+  document.getElementById("invitationLink").value=link;
+  document.getElementById("viewerOTP").value=result.otp;
+  document.getElementById("invitationResult").classList.remove("hidden");
 
-    const response = await fetch(FUNCTION_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + accessToken
-      },
-      body: JSON.stringify({ name, email })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      setMessage("Invitation failed: " + (result.error || "Unknown error"));
-      return;
-    }
-
-    if (!result.invitation_token || !result.otp || !result.viewer) {
-      setMessage("The server response is missing the invitation link or OTP.");
-      return;
-    }
-
-    const viewerURL = new URL("viewer.html", window.location.href);
-    viewerURL.searchParams.set("invite", result.invitation_token);
-
-    document.getElementById("resultName").textContent =
-      result.viewer.viewer_name;
-
-    document.getElementById("resultEmail").textContent =
-      result.viewer.email;
-
-    document.getElementById("invitationLink").textContent =
-      viewerURL.toString();
-
-    document.getElementById("viewerOTP").textContent = result.otp;
-
-    document.getElementById("invitationResult").style.display = "block";
-
-    document.getElementById("viewerName").value = "";
-    document.getElementById("viewerEmail").value = "";
-
-    setMessage("Invitation created successfully.");
-
-  } catch (error) {
-    setMessage(error.message || "Connection error. Please try again.");
-  } finally {
-    button.disabled = false;
-  }
+ }catch(error){
+  alert("Invitation error: "+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent="Create Invitation";
+ }
 }
 
-/* REGISTRATION MANAGEMENT */
+/* COPY BUTTONS */
+async function copyText(elementId,button){
+ const text=document.getElementById(elementId).value;
 
-async function loadRegistrations() {
-  const list = document.getElementById("registrationList");
-  const message = document.getElementById("registrationMessage");
-  const button = document.getElementById("refreshButton");
-
-  button.disabled = true;
-  message.textContent = "Loading registrations...";
-  list.innerHTML = "";
-
-  try {
-    await getAccessToken();
-
-    const { data, error } = await client
-      .from("podiyar_registrations")
-      .select(`
-        id,
-        full_name,
-        email,
-        country,
-        currency,
-        ticket_amount,
-        ticket_display,
-        receipt_path,
-        created_at,
-        status,
-        ocr_status,
-        ocr_text,
-        ocr_error,
-        transaction_reference,
-        transaction_date,
-        transaction_time,
-        transaction_match_status
-      `)
-      .eq("status", "pending")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    if (!data || data.length === 0) {
-      message.textContent = "There are currently no pending registrations.";
-      return;
-    }
-
-    message.textContent = data.length + " pending registration(s).";
-
-    for (const registration of data) {
-      const card = document.createElement("div");
-      card.className = "registration-card";
-
-      const signedResult = await client.storage
-        .from(RECEIPT_BUCKET)
-        .createSignedUrl(registration.receipt_path, 3600);
-
-      let receiptHTML = "";
-
-      if (signedResult.error || !signedResult.data?.signedUrl) {
-        receiptHTML = `
-          <p style="color:#a00;font-size:12px">
-            Receipt preview unavailable.
-          </p>`;
-      } else {
-        const url = escapeHTML(signedResult.data.signedUrl);
-        const path = String(registration.receipt_path || "").toLowerCase();
-
-        if (path.endsWith(".pdf")) {
-          receiptHTML = `
-            <a class="pdf-receipt"
-               href="${url}"
-               target="_blank"
-               rel="noopener noreferrer">
-              <strong>PDF</strong>
-              Open receipt
-            </a>
-            <span class="receipt-hint">Click to open PDF</span>`;
-        } else {
-          receiptHTML = `
-            <a class="receipt-link"
-               href="${url}"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="Open original payment receipt in a new tab">
-              <img class="receipt-thumbnail"
-                   src="${url}"
-                   alt="Payment receipt preview">
-              <img class="receipt-hover"
-                   src="${url}"
-                   alt="Magnified payment receipt">
-            </a>
-            <span class="receipt-hint">
-              Hover to magnify · Click to open
-            </span>`;
-        }
-      }
-
-      const submitted = registration.created_at
-        ? new Date(registration.created_at).toLocaleString()
-        : "Not available";
-
-      let transactionWarning = "";
-
-      const ocrNeedsManualReview =
-        registration.ocr_status === "failed" ||
-        registration.ocr_status === "skipped_large";
-
-      const transactionUnreadable =
-        registration.transaction_match_status === "unreadable";
-
-      if (ocrNeedsManualReview || transactionUnreadable) {
-
-        let reviewReason = "";
-
-        if (registration.ocr_status === "failed") {
-          reviewReason =
-            "The system could not read the attachment using OCR.";
-        } else if (registration.ocr_status === "skipped_large") {
-          reviewReason =
-            "The attachment exceeded the automatic OCR size limit.";
-        }
-
-        if (transactionUnreadable) {
-          reviewReason +=
-            " Transaction details could not be verified automatically.";
-        }
-
-        transactionWarning = `
-          <div class="manual-review-warning">
-            ⚠ MANUAL PAYMENT PROOF REVIEW REQUIRED
-            <br><br>
-            ${escapeHTML(reviewReason)}
-            <br><br>
-            Please open and inspect the original attachment carefully
-            before accepting this registration. Do not assume that
-            payment has been made.
-          </div>`;
-
-      } else if (
-        registration.transaction_match_status === "possible_match"
-      ) {
-        transactionWarning = `
-          <div class="warning">
-            <strong>Possible transaction match.</strong>
-            One or more transaction details match another pending or approved
-            registration. Please inspect the receipt carefully.
-          </div>`;
-
-      } else if (
-        registration.transaction_match_status === "no_match"
-      ) {
-        transactionWarning = `
-          <div class="normal-status">
-            No matching transaction details were found in existing registrations.
-            This does not independently confirm that payment is genuine.
-          </div>`;
-
-      } else {
-        transactionWarning = `
-          <div class="warning">
-            Transaction verification has not been completed.
-            Please check the receipt manually.
-          </div>`;
-      }
-
-      const transactionDetails = `
-        <div class="verification-details">
-          ${transactionWarning}
-
-          <details>
-            <summary>Transaction and OCR details</summary>
-
-            <p><strong>Transaction reference:</strong>
-              ${escapeHTML(registration.transaction_reference || "Not extracted")}
-            </p>
-
-            <p><strong>Transaction date:</strong>
-              ${escapeHTML(registration.transaction_date || "Not extracted")}
-            </p>
-
-            <p><strong>Transaction time:</strong>
-              ${escapeHTML(registration.transaction_time || "Not extracted")}
-            </p>
-
-            <p><strong>OCR status:</strong>
-              ${escapeHTML(registration.ocr_status || "Not available")}
-            </p>
-
-            ${registration.ocr_error
-              ? `<p><strong>OCR note:</strong> ${escapeHTML(registration.ocr_error)}</p>`
-              : ""}
-
-            ${registration.ocr_text
-              ? `<details>
-                   <summary>View extracted receipt text</summary>
-                   <pre>${escapeHTML(registration.ocr_text)}</pre>
-                 </details>`
-              : `<p class="small">No OCR text is available.</p>`
-            }
-          </details>
-        </div>`;
-
-      card.innerHTML = `
-        <div class="applicant-details">
-          <h3 class="applicant-name">
-            ${escapeHTML(registration.full_name)}
-          </h3>
-
-          <p><strong>Email:</strong><br>
-            ${escapeHTML(registration.email)}
-          </p>
-
-          <p><strong>Country:</strong>
-            ${escapeHTML(registration.country)}
-          </p>
-
-          <p><strong>Payment:</strong>
-            ${escapeHTML(registration.ticket_display ||
-              (registration.currency + " " + registration.ticket_amount))}
-          </p>
-
-          <p><strong>Submitted:</strong><br>
-            ${escapeHTML(submitted)}
-          </p>
-        </div>
-
-        <div class="receipt-section">
-          <div class="receipt-title">PAYMENT RECEIPT</div>
-          ${receiptHTML}
-        </div>
-
-        <div class="action-buttons">
-          <button class="approve" data-action="approve"
-            data-id="${escapeHTML(registration.id)}">
-            ACCEPT
-          </button>
-
-          <button class="reject" data-action="reject"
-            data-id="${escapeHTML(registration.id)}">
-            REJECT
-          </button>
-        </div>
-
-        ${transactionDetails}
-      `;
-
-      list.appendChild(card);
-    }
-
-    list.querySelectorAll("button[data-action]").forEach(button => {
-      button.addEventListener("click", async function() {
-        const id = this.dataset.id;
-        const action = this.dataset.action;
-
-        if (action === "approve") {
-          await approveRegistration(id, this);
-        } else if (action === "reject") {
-          await rejectRegistration(id, this);
-        }
-      });
-    });
-
-  } catch (error) {
-    message.textContent =
-      "Could not load registrations: " + (error.message || "Unknown error");
-  } finally {
-    button.disabled = false;
-  }
+ try{
+  await navigator.clipboard.writeText(text);
+  const original=button.textContent;
+  button.textContent="Copied!";
+  button.classList.add("copied");
+  setTimeout(()=>{
+   button.textContent=original;
+   button.classList.remove("copied");
+  },1200);
+ }catch(error){
+  const field=document.getElementById(elementId);
+  field.select();
+  document.execCommand("copy");
+  button.textContent="Copied!";
+  setTimeout(()=>button.textContent="Copy",1200);
+ }
 }
 
-/* APPROVE REGISTRATION */
+/* LOAD PENDING REGISTRATIONS */
+async function loadRegistrations(){
+ const message=document.getElementById("registrationMessage");
+ const list=document.getElementById("registrationList");
 
-async function approveRegistration(registrationId, button) {
-  const confirmed = confirm(
-    "Accept this registration?\n\n" +
-    "The system will create the viewing invitation and send the viewer's link and OTP by email."
-  );
+ message.textContent="Loading registrations...";
+ list.innerHTML="";
 
-  if (!confirmed) return;
+ try{
+  const {data,error}=await supabaseClient
+   .from("podiyar_registrations")
+   .select(`
+    id,full_name,email,country,currency,ticket_amount,ticket_display,
+    receipt_path,created_at,status,ocr_status,ocr_text,ocr_error,
+    transaction_reference,transaction_date,transaction_time,
+    transaction_match_status
+   `)
+   .eq("status","pending")
+   .order("created_at",{ascending:false});
 
-  button.disabled = true;
-  button.textContent = "PROCESSING...";
+  if(error)throw error;
 
-  document.getElementById("registrationMessage").textContent =
-    "Approving registration and sending invitation email...";
-
-  try {
-    const accessToken = await getAccessToken();
-
-    const response = await fetch(APPROVE_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + accessToken
-      },
-      body: JSON.stringify({
-        registration_id: registrationId
-      })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.error || "Approval failed.");
-    }
-
-    document.getElementById("registrationMessage").textContent =
-      result.message || "Registration approved.";
-
-    await loadRegistrations();
-
-  } catch (error) {
-    alert(error.message || "Could not approve registration.");
-    button.disabled = false;
-    button.textContent = "ACCEPT";
+  if(!data||data.length===0){
+   message.textContent="There are no pending registrations.";
+   return;
   }
+
+  message.textContent=data.length+" pending registration(s).";
+
+  for(const reg of data){
+   let receiptHTML="";
+
+   if(reg.receipt_path){
+    const {data:receiptData,error:receiptError}=await supabaseClient
+     .storage.from(RECEIPT_BUCKET)
+     .createSignedUrl(reg.receipt_path,3600);
+
+    if(!receiptError&&receiptData?.signedUrl){
+     const url=escapeHTML(receiptData.signedUrl);
+     const isPDF=reg.receipt_path.toLowerCase().endsWith(".pdf");
+
+     receiptHTML=isPDF
+      ? `<a class="pdfLink" href="${url}" target="_blank" rel="noopener">Open Payment Receipt (PDF)</a>`
+      : `<a href="${url}" target="_blank" rel="noopener"><img class="receiptImage" src="${url}" alt="Payment receipt"></a>`;
+    }else{
+     receiptHTML="<p class='bad'>Could not load receipt.</p>";
+    }
+   }else{
+    receiptHTML="<p class='muted'>No receipt file available.</p>";
+   }
+
+   const ocrStatus=reg.ocr_status||"Not available";
+   const matchStatus=reg.transaction_match_status||"Not checked";
+
+   const card=document.createElement("div");
+   card.className="registration-card";
+
+   card.innerHTML=`
+    <div class="cardTop">
+     <div>
+      <h3>${escapeHTML(reg.full_name)}</h3>
+      <div class="details">
+       <strong>Email:</strong> ${escapeHTML(reg.email)}<br>
+       <strong>Country:</strong> ${escapeHTML(reg.country)}<br>
+       <strong>Ticket amount:</strong> ${escapeHTML(reg.ticket_display||reg.ticket_amount||"")}<br>
+       <strong>Submitted:</strong> ${escapeHTML(new Date(reg.created_at).toLocaleString())}
+      </div>
+     </div>
+     <div><strong>Registration ID:</strong><br><small>${escapeHTML(reg.id)}</small></div>
+    </div>
+
+    <div class="receiptArea">
+     <strong>Payment Receipt</strong>
+     ${receiptHTML}
+    </div>
+
+    <div class="details" style="margin-top:12px">
+     <strong>OCR Status:</strong> ${escapeHTML(ocrStatus)}<br>
+     ${reg.ocr_text?`<strong>OCR Text:</strong><br>${escapeHTML(reg.ocr_text)}`:""}
+     ${reg.ocr_error?`<div class="warning"><strong>OCR Error:</strong> ${escapeHTML(reg.ocr_error)}</div>`:""}
+    </div>
+
+    <div class="details" style="margin-top:10px">
+     <strong>Transaction Reference:</strong> ${escapeHTML(reg.transaction_reference||"Not available")}<br>
+     <strong>Transaction Date:</strong> ${escapeHTML(reg.transaction_date||"Not available")}<br>
+     <strong>Transaction Time:</strong> ${escapeHTML(reg.transaction_time||"Not available")}<br>
+     <strong>Transaction Match:</strong> ${escapeHTML(matchStatus)}
+    </div>
+
+    ${String(matchStatus).toLowerCase().includes("match")
+      && !String(matchStatus).toLowerCase().includes("no match")
+      ? `<div class="warning">Please review the transaction details and receipt before approval.</div>`:""}
+
+    <div class="actionRow">
+     <button class="acceptBtn" onclick="approveRegistration('${escapeHTML(reg.id)}')">ACCEPT</button>
+     <button class="rejectBtn" onclick="rejectRegistration('${escapeHTML(reg.id)}')">REJECT</button>
+    </div>
+   `;
+
+   list.appendChild(card);
+  }
+
+ }catch(error){
+  message.textContent="Error loading registrations: "+error.message;
+ }
+}
+
+/* ACCEPT REGISTRATION */
+async function approveRegistration(registrationId){
+ if(!confirm("Are you sure you want to ACCEPT this registration?"))return;
+
+ try{
+  const token=await getAccessToken();
+
+  const response=await fetch(APPROVE_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+token
+   },
+   body:JSON.stringify({registration_id:registrationId})
+  });
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+   throw new Error(result.error||result.message||"Approval failed.");
+  }
+
+  alert("Registration accepted successfully.");
+  await loadRegistrations();
+
+ }catch(error){
+  alert("Approval error: "+error.message);
+ }
 }
 
 /* REJECT REGISTRATION */
+async function rejectRegistration(registrationId){
+ if(!confirm("Are you sure you want to REJECT this registration?"))return;
 
-async function rejectRegistration(registrationId, button) {
-  const confirmed = confirm(
-    "Are you sure you want to reject this registration?"
-  );
+ try{
+  const token=await getAccessToken();
 
-  if (!confirmed) return;
+  const response=await fetch(REJECT_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+token
+   },
+   body:JSON.stringify({registration_id:registrationId})
+  });
 
-  button.disabled = true;
-  button.textContent = "PROCESSING...";
+  const result=await response.json();
 
-  document.getElementById("registrationMessage").textContent =
-    "Rejecting registration...";
-
-  try {
-    const accessToken = await getAccessToken();
-
-    const response = await fetch(REJECT_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + accessToken
-      },
-      body: JSON.stringify({
-        registration_id: registrationId
-      })
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.error || "Rejection failed.");
-    }
-
-    document.getElementById("registrationMessage").textContent =
-      result.message || "Registration rejected.";
-
-    await loadRegistrations();
-
-  } catch (error) {
-    alert(error.message || "Could not reject registration.");
-    button.disabled = false;
-    button.textContent = "REJECT";
+  if(!response.ok||!result.success){
+   throw new Error(result.error||result.message||"Rejection failed.");
   }
+
+  alert("Registration rejected.");
+  await loadRegistrations();
+
+ }catch(error){
+  alert("Rejection error: "+error.message);
+ }
 }
 
-/* COPY */
+/* LOG OUT */
+async function logout(){
+ await supabaseClient.auth.signOut();
+ currentSession=null;
+ document.getElementById("adminHeader").classList.add("hidden");
+ document.getElementById("adminPanel").classList.add("hidden");
+ document.getElementById("pricingToggle").classList.add("hidden");
+ document.getElementById("loginPanel").classList.remove("hidden");
+ document.getElementById("pricingPanel").classList.add("hidden");
+ document.getElementById("registrationList").innerHTML="";
+}
 
-async function copyText(elementId) {
-  const value = document.getElementById(elementId).textContent;
+/* PRICING PANEL */
+function togglePricing(){
+ const panel=document.getElementById("pricingPanel");
+ panel.classList.toggle("hidden");
 
-  try {
-    await navigator.clipboard.writeText(value);
-    setMessage("Copied successfully.");
-  } catch (error) {
-    setMessage("Copy failed. Please select and copy manually.");
+ if(!panel.classList.contains("hidden")){
+  loadPrices();
+ }
+}
+
+function renderPriceRows(){
+ const container=document.getElementById("priceRows");
+ container.innerHTML="";
+
+ PRICE_CATEGORIES.forEach(category=>{
+  const row=document.createElement("div");
+  row.className="priceRow";
+
+  const label=document.createElement("label");
+  label.textContent=category;
+
+  const input=document.createElement("input");
+  input.type="number";
+  input.min="1";
+  input.step="0.01";
+  input.id="price_"+PRICE_CATEGORIES.indexOf(category);
+  input.value=currentPrices[category]??(category==="Sri Lanka"?700:2400);
+
+  row.appendChild(label);
+  row.appendChild(input);
+  container.appendChild(row);
+ });
+}
+
+async function loadPrices(){
+ const message=document.getElementById("priceMessage");
+ message.textContent="Loading prices...";
+
+ try{
+  const {data,error}=await supabaseClient
+   .from("podiyar_ticket_prices")
+   .select("category,price_lkr");
+
+  if(error)throw error;
+
+  currentPrices={};
+
+  PRICE_CATEGORIES.forEach(category=>{
+   currentPrices[category]=category==="Sri Lanka"?700:2400;
+  });
+
+  (data||[]).forEach(item=>{
+   if(PRICE_CATEGORIES.includes(item.category)){
+    currentPrices[item.category]=Number(item.price_lkr);
+   }
+  });
+
+  renderPriceRows();
+  message.textContent="Prices loaded.";
+
+ }catch(error){
+  message.textContent="Could not load prices: "+error.message;
+ }
+}
+
+async function savePrices(){
+ const message=document.getElementById("priceMessage");
+ const rows=[];
+
+ for(let i=0;i<PRICE_CATEGORIES.length;i++){
+  const category=PRICE_CATEGORIES[i];
+  const input=document.getElementById("price_"+i);
+  const price=Number(input.value);
+
+  if(!Number.isFinite(price)||price<=0){
+   message.textContent="Enter a valid price for "+category+".";
+   input.focus();
+   return;
   }
+
+  rows.push({
+   category:category,
+   price_lkr:price,
+   updated_at:new Date().toISOString()
+  });
+ }
+
+ message.textContent="Saving prices...";
+
+ try{
+  const token=await getAccessToken();
+  if(!token)throw new Error("Administrator session expired. Please sign in again.");
+
+  const {error}=await supabaseClient
+   .from("podiyar_ticket_prices")
+   .upsert(rows,{onConflict:"category"});
+
+  if(error)throw error;
+
+  message.textContent="Prices saved successfully.";
+  currentPrices={};
+  rows.forEach(item=>currentPrices[item.category]=item.price_lkr);
+
+ }catch(error){
+  message.textContent="Could not save prices: "+error.message;
+ }
 }
 
-/* LOGOUT */
-
-async function logout() {
-  await client.auth.signOut();
-
-  document.getElementById("loginPanel").style.display = "block";
-  document.getElementById("adminPanel").style.display = "none";
-  document.getElementById("invitationResult").style.display = "none";
-  document.getElementById("registrationList").innerHTML = "";
-  document.getElementById("adminPassword").value = "";
-
-  setMessage("Signed out.");
-}
-
-/* RESTORE SESSION */
-
-async function checkSession() {
-  const { data } = await client.auth.getSession();
-
-  if (data.session) {
-    showAdmin();
-    setMessage("Administrator session restored.");
-  }
-}
-
+/* START */
 checkSession();
 </script>
+
 </body>
 </html>
