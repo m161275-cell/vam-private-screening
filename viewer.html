@@ -1783,6 +1783,13 @@ document.addEventListener(
 
   }
 );
+// ==========================================
+// DISABLE RIGHT-CLICK CONTEXT MENU
+// ==========================================
+
+document.addEventListener("contextmenu", function(event) {
+  event.preventDefault();
+});
 </script>
 
 </body>
