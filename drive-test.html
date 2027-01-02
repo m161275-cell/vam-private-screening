@@ -121,14 +121,26 @@ button:disabled {
   overflow: hidden;
 }
 
+/* GOOGLE DRIVE PLAYER */
+
 #drivePlayer {
-  #driveLogoCover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* VAM LOGO COVER OVER PLAYER ICON */
+
+#driveLogoCover {
   position: absolute;
   z-index: 20;
   top: 8px;
   right: 8px;
-  width: 48px;
-  height: 38px;
+  width: 55px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -138,6 +150,7 @@ button:disabled {
   overflow: hidden;
   pointer-events: auto;
   user-select: none;
+  cursor: default;
 }
 
 #driveLogoCover img {
@@ -146,11 +159,10 @@ button:disabled {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+  user-select: none;
 }
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
+
+/* PLAYER STATUS */
 
 #playerStatus {
   margin: 18px 0;
@@ -160,13 +172,15 @@ button:disabled {
   text-align: center;
 }
 
+/* MOVING EMAIL WATERMARK */
+
 #emailWatermark {
   position: absolute;
   z-index: 5;
   top: 0;
   left: 0;
   color: rgba(255,255,255,.45);
-font-size: clamp(25px, 1.4vw, 12px);
+  font-size: clamp(8px, 1.4vw, 12px);
   font-weight: bold;
   text-shadow: 1px 1px 3px #000;
   pointer-events: none;
@@ -182,6 +196,8 @@ font-size: clamp(25px, 1.4vw, 12px);
   opacity: 1;
   visibility: visible;
 }
+
+/* REVIEW SECTION */
 
 #reviewSection {
   display: none;
@@ -243,6 +259,8 @@ font-size: clamp(25px, 1.4vw, 12px);
 }
 
 #reviewSubmitButton { margin-top: 15px; }
+
+/* DECLARATION MODAL */
 
 #termsModal {
   display: none;
@@ -453,12 +471,14 @@ font-size: clamp(25px, 1.4vw, 12px);
         referrerpolicy="strict-origin-when-cross-origin"
         title="Visual Art Movies Private Screening"
       ></iframe>
-<div id="driveLogoCover" aria-hidden="true">
-  <img
-    src="https://raw.githubusercontent.com/m161275-cell/vam-private-screening/main/screen.vam.png"
-    alt=""
-  >
-</div>
+
+      <div id="driveLogoCover" aria-hidden="true">
+        <img
+          src="https://raw.githubusercontent.com/m161275-cell/vam-private-screening/main/screen.vam.png"
+          alt=""
+        >
+      </div>
+
       <div id="emailWatermark"></div>
     </div>
 
@@ -670,6 +690,8 @@ let playbackInProgress = false;
 let selectedRating = 0;
 let completionConfirmed = false;
 let reviewSubmissionInProgress = false;
+
+
 // RANDOM APPEARING AND DISAPPEARING EMAIL WATERMARK
 
 let watermarkTimer = null;
@@ -761,6 +783,7 @@ function startEmailWatermark() {
     showEmailWatermarkAtRandomPosition();
   }, 1500);
 }
+
 
 // DECLARATION TRANSLATIONS
 
@@ -966,7 +989,8 @@ function showDeclaration(viewerSession, viewerName, viewerEmail) {
   reviewSection.style.display = "none";
 
   drivePlayer.src = "about:blank";
-stopEmailWatermark();
+  stopEmailWatermark();
+
   renderDeclaration(selectedLanguage);
   termsModal.classList.add("visible");
   acceptTermsButton.disabled = false;
@@ -1107,11 +1131,11 @@ async function loadPlayback(viewerSession) {
     setViewerName(currentViewerName);
 
     emailWatermark.textContent =
-  currentViewerEmail.toUpperCase();
+      currentViewerEmail.toUpperCase();
 
-drivePlayer.src = GOOGLE_DRIVE_PREVIEW_URL;
+    drivePlayer.src = GOOGLE_DRIVE_PREVIEW_URL;
 
-startEmailWatermark();
+    startEmailWatermark();
 
     playerStatus.textContent =
       "Your private screening is ready. Enjoy watching!";
@@ -1136,7 +1160,8 @@ function showCompletedScreen() {
   completionConfirmed = true;
 
   drivePlayer.src = "about:blank";
-stopEmailWatermark();
+  stopEmailWatermark();
+
   document.querySelector(".player-container").style.display = "none";
 
   playerStatus.textContent =
