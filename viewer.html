@@ -1783,9 +1783,27 @@ document.addEventListener(
 // DISABLE RIGHT-CLICK CONTEXT MENU
 // ==========================================
 
+// ==========================================
+// DISABLE RIGHT-CLICK ON ENTIRE PAGE
+// ==========================================
+
 document.addEventListener("contextmenu", function(event) {
   event.preventDefault();
-});
+  return false;
+}, true);
+
+
+// ==========================================
+// DISABLE RIGHT-CLICK ON VIDEO PLAYER AREA
+// ==========================================
+
+const playerContainer =
+  document.querySelector(".player-container");
+
+playerContainer.addEventListener("contextmenu", function(event) {
+  event.preventDefault();
+  return false;
+}, true);
 </script>
 
 </body>
