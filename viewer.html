@@ -1208,6 +1208,11 @@ async function loadPlayback(viewerSession) {
 
     setViewerName(currentViewerName);
 
+
+showRandomEmailWatermark();
+
+// Load the restricted Google Drive test video.
+videoPlayer.src = TEST_VIDEO_URL;
     playerStatus.textContent =
       "Your test video is loading. Please sign in to Google using the account registered for this screening.";
 
