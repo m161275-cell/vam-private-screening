@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Art Movies - Google Drive Screening Test</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.container {
+  background: white;
+  width: 100%;
+  max-width: 850px;
+  padding: 30px;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 3px 15px rgba(0,0,0,.1);
+}
+
+.brand-logo-wrap {
+  display: block;
+  width: 100%;
+  margin: 0 auto 18px;
+  padding: 14px 10px;
+  background: #000;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.brand-logo {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  max-height: 150px;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+h2 {
+  margin-bottom: 8px;
+}
+
+p {
+  color: #555;
+  line-height: 1.5;
+}
+
+input {
+  width: 100%;
+  max-width: 400px;
+  padding: 14px;
+  margin: 12px auto;
+  display: block;
+  font-size: 22px;
+  text-align: center;
+  letter-spacing: 6px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+button {
+  width: 100%;
+  max-width: 400px;
+  padding: 14px;
+  background: #111;
+  color: white;
+  border: 0;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  margin: 5px auto;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#message {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+
+#playerSection {
+  display: none;
+  margin-top: 25px;
+}
+
+.player-container {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#drivePlayer {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+#playerStatus {
+  margin: 15px 0;
+  font-size: 14px;
+}
+
+.footer {
+  margin-top: 25px;
+  color: #786747;
+  font-size: 12px;
+}
+
+@media(max-width:600px) {
+  .container {
+    padding: 20px 15px;
+  }
+
+  .brand-logo {
+    max-width: 250px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="brand-logo-wrap">
+    <img
+      class="brand-logo"
+      src="vam-logo.png"
+      alt="Visual Art Movies logo"
+    >
+  </div>
+
+  <h2>VISUAL ART MOVIES</h2>
+  <p>Private Film Screening</p>
+
+  <hr>
+
+  <div id="verificationSection">
+    <h3>Viewer Verification</h3>
+
+    <p>
+      Enter the six-digit OTP provided with your invitation.
+    </p>
+
+    <input
+      id="otp"
+      type="text"
+      inputmode="numeric"
+      maxlength="6"
+      placeholder="000000"
+      autocomplete="one-time-code"
+    >
+
+    <button id="verifyButton" type="button">
+      Verify OTP
+    </button>
+  </div>
+
+  <p id="message" role="status" aria-live="polite"></p>
+
+  <div id="playerSection">
+
+    <h3>Private Film Screening</h3>
+
+    <p id="playerStatus">
+      Preparing your video...
+    </p>
+
+    <div class="player-container">
+      <iframe
+        id="drivePlayer"
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"
+        title="Visual Art Movies Google Drive Screening"
+      ></iframe>
+    </div>
+
+    <p>
+      © Visual Art Movies. All Rights Reserved.
+    </p>
+
+  </div>
+
+  <div class="footer">
+    GOOGLE DRIVE EXPERIMENTAL PLAYER
+  </div>
+
+</div>
+
+<script>
+
+// SUPABASE CONFIGURATION
+
+const SUPABASE_URL =
+  "https://madiqnczdlilzuocsbxu.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_kRtrJUzOnmGLXZaZwfi6Cw_Y3mlJ-JY";
+
+const VERIFY_ENDPOINT =
+  SUPABASE_URL + "/functions/v1/verify-viewer-otp";
+
+
+// GOOGLE DRIVE VIDEO
+
+const GOOGLE_DRIVE_FILE_ID =
+  "1Sn0p34JuMajZb1qXe2cEsyJIEaEMNAB4";
+
+const GOOGLE_DRIVE_PREVIEW_URL =
+  "https://drive.google.com/file/d/" +
+  GOOGLE_DRIVE_FILE_ID +
+  "/preview";
+
+
+// INVITATION
+
+const invitationToken =
+  new URLSearchParams(window.location.search).get("invite");
+
+const SESSION_STORAGE_KEY = invitationToken
+  ? "vam_viewer_session_" + invitationToken
+  : null;
+
+
+// PAGE ELEMENTS
+
+const verificationSection =
+  document.getElementById("verificationSection");
+
+const otpInput =
+  document.getElementById("otp");
+
+const verifyButton =
+  document.getElementById("verifyButton");
+
+const message =
+  document.getElementById("message");
+
+const playerSection =
+  document.getElementById("playerSection");
+
+const playerStatus =
+  document.getElementById("playerStatus");
+
+const drivePlayer =
+  document.getElementById("drivePlayer");
+
+
+// REQUEST HEADERS
+
+function requestHeaders() {
+  return {
+    "Content-Type": "application/json",
+    "apikey": SUPABASE_KEY,
+    "Accept": "application/json"
+  };
+}
+
+
+// SHOW GOOGLE DRIVE VIDEO
+
+function showDrivePlayer() {
+
+  verificationSection.style.display = "none";
+
+  message.textContent = "";
+
+  playerSection.style.display = "block";
+
+  playerStatus.textContent =
+    "Loading your Google Drive video...";
+
+  drivePlayer.src = GOOGLE_DRIVE_PREVIEW_URL;
+
+  playerStatus.textContent =
+    "Your screening video is ready. Enjoy watching!";
+
+}
+
+
+// VERIFY OTP
+
+async function verifyOTP() {
+
+  const otp = otpInput.value.trim();
+
+  if (!invitationToken) {
+    message.textContent =
+      "Invalid invitation link. Please use your original invitation link.";
+    return;
+  }
+
+  if (!/^\d{6}$/.test(otp)) {
+    message.textContent =
+      "Please enter a valid six-digit OTP.";
+    return;
+  }
+
+  verifyButton.disabled = true;
+
+  message.textContent =
+    "Verifying your access. Please wait...";
+
+  try {
+
+    const response = await fetch(
+      VERIFY_ENDPOINT,
+      {
+        method: "POST",
+        headers: requestHeaders(),
+        body: JSON.stringify({
+          invitation_token: invitationToken,
+          otp: otp
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+
+      message.textContent =
+        result.error ||
+        "Unable to verify your invitation.";
+
+      return;
+    }
+
+    if (result.verified && result.viewer_session) {
+
+      localStorage.setItem(
+        SESSION_STORAGE_KEY,
+        result.viewer_session
+      );
+
+      message.textContent =
+        "OTP verified successfully.";
+
+      showDrivePlayer();
+
+      return;
+    }
+
+    if (
+      result.verified &&
+      result.session_already_exists
+    ) {
+
+      message.textContent =
+        "This invitation already has a registered viewing session. Please use the original browser and device.";
+
+      return;
+    }
+
+    message.textContent =
+      result.error ||
+      "Verification could not be completed.";
+
+  } catch (error) {
+
+    console.error("Verification error:", error);
+
+    message.textContent =
+      "Connection problem. Please try again.";
+
+  } finally {
+
+    verifyButton.disabled = false;
+
+  }
+
+}
+
+
+// BUTTON HANDLER
+
+verifyButton.addEventListener(
+  "click",
+  verifyOTP
+);
+
+
+// ENTER KEY SUPPORT
+
+otpInput.addEventListener(
+  "keydown",
+  function(event) {
+    if (event.key === "Enter") {
+      verifyOTP();
+    }
+  }
+);
+
+
+// RESTORE EXISTING SESSION
+
+window.addEventListener(
+  "DOMContentLoaded",
+  function() {
+
+    if (!invitationToken) {
+
+      verificationSection.style.display = "none";
+
+      message.textContent =
+        "Invalid invitation link. Please use the invitation link provided to you.";
+
+      return;
+    }
+
+    const savedSession =
+      localStorage.getItem(SESSION_STORAGE_KEY);
+
+    if (savedSession) {
+      showDrivePlayer();
+    }
+
+  }
+);
+
+</script>
+
+</body>
+</html>
