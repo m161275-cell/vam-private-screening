@@ -42,25 +42,21 @@
   top: 0;
   left: 0;
   width: auto;
-  max-width: 90%;
+  max-width: calc(100% - 24px);
   padding: 8px 12px;
-  color: rgba(255,255,255,0.9);
-  background: rgba(0,0,0,0.35);
+  color: rgba(255,255,255,0.95);
+  background: rgba(0,0,0,0.55);
   border-radius: 5px;
   font-size: 13px;
   font-weight: bold;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   text-shadow: 1px 1px 3px #000;
   pointer-events: none;
-  transform: rotate(-15deg);
+  transform: rotate(-12deg);
   opacity: 0;
   transition: opacity 0.4s ease;
-}
-
-  100% {
-    left: 100%;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -728,6 +724,14 @@ let selectedRating = 0;
 
 
 // ==========================================
+// RANDOM WATERMARK TIMER VARIABLES
+// ==========================================
+
+let watermarkTimer = null;
+let watermarkHideTimer = null;
+
+
+// ==========================================
 // DECLARATION TRANSLATIONS
 // ==========================================
 
@@ -749,7 +753,7 @@ const declarationTranslations = {
 
       "I agree not to download, copy, screen-record, capture, reproduce, distribute, broadcast, publish, upload, transmit or share the film, in whole or in part, without prior written permission from Visual Art Movies or the relevant rights holder.",
 
-      "I understand that a moving digital watermark may appear during the screening and may identify my viewing session through my registered email address.",
+      "I understand that an intermittent digital watermark may appear at different positions during the screening and may identify my viewing session through my registered email address.",
 
       "I agree not to bypass, disable, interfere with or attempt to circumvent any security, access-control, watermarking or playback-protection measures used for this private screening.",
 
@@ -788,7 +792,7 @@ const declarationTranslations = {
 
       "விஷுவல் ஆர்ட் மூவீஸ் அல்லது சம்பந்தப்பட்ட உரிமையாளரின் முன்கூட்டிய எழுத்துமூல அனுமதியின்றி, திரைப்படத்தை முழுமையாகவோ அல்லது பகுதியாகவோ பதிவிறக்கம் செய்யவோ, நகலெடுக்கவோ, திரையைப் பதிவு செய்யவோ, படம்பிடிக்கவோ, மீளுருவாக்கம் செய்யவோ, விநியோகிக்கவோ, ஒளிபரப்பவோ, வெளியிடவோ, பதிவேற்றவோ, அனுப்பவோ அல்லது பகிரவோ மாட்டேன் என ஒப்புக்கொள்கிறேன்.",
 
-      "திரையிடலின் போது நகரும் டிஜிட்டல் வாட்டர்மார்க் தோன்றக்கூடும் என்பதையும், அது எனது பதிவு செய்யப்பட்ட மின்னஞ்சல் முகவரியின் மூலம் எனது பார்வையிடும் அமர்வை அடையாளம் காண உதவக்கூடும் என்பதையும் புரிந்துகொள்கிறேன்.",
+      "திரையிடலின் போது வெவ்வேறு இடங்களில் இடையிடையே டிஜிட்டல் வாட்டர்மார்க் தோன்றக்கூடும் என்பதையும், அது எனது பதிவு செய்யப்பட்ட மின்னஞ்சல் முகவரியின் மூலம் எனது பார்வையிடும் அமர்வை அடையாளம் காண உதவக்கூடும் என்பதையும் புரிந்துகொள்கிறேன்.",
 
       "இந்தத் தனிப்பட்ட திரையிடலுக்காகப் பயன்படுத்தப்படும் பாதுகாப்பு, அணுகல் கட்டுப்பாடு, வாட்டர்மார்க் அல்லது வீடியோ இயக்கப் பாதுகாப்பு நடவடிக்கைகளைத் தவிர்க்கவோ, முடக்கவோ, குறுக்கிடவோ அல்லது அவற்றை மீற முயற்சிக்கவோ மாட்டேன் என ஒப்புக்கொள்கிறேன்.",
 
@@ -827,7 +831,7 @@ const declarationTranslations = {
 
       "Visual Art Movies හෝ අදාළ අයිතිවාසිකම් හිමිකරුගේ පූර්ව ලිඛිත අවසරයකින් තොරව චිත්‍රපටය සම්පූර්ණයෙන් හෝ කොටසක් වශයෙන් බාගත කිරීම, පිටපත් කිරීම, තිරය පටිගත කිරීම, ග්‍රහණය කිරීම, ප්‍රතිනිෂ්පාදනය කිරීම, බෙදා හැරීම, විකාශනය කිරීම, ප්‍රකාශයට පත් කිරීම, උඩුගත කිරීම, සම්ප්‍රේෂණය කිරීම හෝ බෙදා ගැනීම නොකරන බවට එකඟ වෙමි.",
 
-      "දර්ශනය අතරතුර චලනය වන ඩිජිටල් ජල සලකුණක් (Watermark) දිස්විය හැකි බවත්, එමඟින් මාගේ ලියාපදිංචි විද්‍යුත් තැපැල් ලිපිනය හරහා මාගේ නැරඹීමේ සැසිය හඳුනාගත හැකි බවත් මම අවබෝධ කර ගනිමි.",
+      "දර්ශනය අතරතුර විවිධ ස්ථානවල වරින් වර ඩිජිටල් ජල සලකුණක් (Watermark) දිස්විය හැකි බවත්, එමඟින් මාගේ ලියාපදිංචි විද්‍යුත් තැපැල් ලිපිනය හරහා මාගේ නැරඹීමේ සැසිය හඳුනාගත හැකි බවත් මම අවබෝධ කර ගනිමි.",
 
       "මෙම පෞද්ගලික දර්ශනය සඳහා භාවිත කරන ආරක්ෂක, ප්‍රවේශ පාලන, ජල සලකුණු හෝ වීඩියෝ ධාවන ආරක්ෂණ ක්‍රම මඟහැරීම, අක්‍රිය කිරීම, ඒවාට බාධා කිරීම හෝ ඒවා මඟහැරීමට උත්සාහ කිරීම නොකරන බවට එකඟ වෙමි.",
 
@@ -919,6 +923,8 @@ function showDeclaration(viewerSession, viewerName, viewerEmail) {
     message.textContent = declarationTranslations.en.identityError;
     return;
   }
+
+  stopRandomEmailWatermark();
 
   currentViewerSession = viewerSession;
   currentViewerName = viewerName;
@@ -1067,7 +1073,7 @@ acceptTermsButton.addEventListener("click", acceptDeclaration);
 
 
 // ==========================================
-// SET VIEWER NAME AND EMAIL WATERMARK
+// SET VIEWER NAME
 // ==========================================
 
 function setViewerName(name) {
@@ -1086,51 +1092,114 @@ function setViewerName(name) {
   }
 
   if (emailWatermark && currentViewerEmail) {
-    emailWatermark.textContent =
-      currentViewerEmail.trim();
-     // ==========================================
-// RANDOM EMAIL WATERMARK
+    emailWatermark.textContent = currentViewerEmail.trim();
+  }
+}
+
+
+// ==========================================
+// STOP RANDOM EMAIL WATERMARK
 // ==========================================
 
-let watermarkTimer = null;
+function stopRandomEmailWatermark() {
+
+  if (watermarkTimer !== null) {
+    clearTimeout(watermarkTimer);
+    watermarkTimer = null;
+  }
+
+  if (watermarkHideTimer !== null) {
+    clearTimeout(watermarkHideTimer);
+    watermarkHideTimer = null;
+  }
+
+  if (emailWatermark) {
+    emailWatermark.style.opacity = "0";
+  }
+}
+
+
+// ==========================================
+// SHOW RANDOM EMAIL WATERMARK
+// ==========================================
 
 function showRandomEmailWatermark() {
+
+  // Clear any previous timers to prevent duplicate animations.
+
+  if (watermarkTimer !== null) {
+    clearTimeout(watermarkTimer);
+    watermarkTimer = null;
+  }
+
+  if (watermarkHideTimer !== null) {
+    clearTimeout(watermarkHideTimer);
+    watermarkHideTimer = null;
+  }
 
   if (!emailWatermark || !currentViewerEmail) return;
 
   const player = document.querySelector(".player-container");
 
-  if (!player || player.style.display === "none") return;
+  if (
+    !player ||
+    player.style.display === "none" ||
+    player.clientWidth === 0 ||
+    player.clientHeight === 0
+  ) {
+    return;
+  }
 
-  const maxX = Math.max(0, player.clientWidth - emailWatermark.offsetWidth);
-  const maxY = Math.max(0, player.clientHeight - emailWatermark.offsetHeight);
+  // Display the registered email address.
 
-  const randomX = Math.floor(Math.random() * (maxX + 1));
-  const randomY = Math.floor(Math.random() * (maxY + 1));
+  emailWatermark.textContent = currentViewerEmail.trim();
 
-  emailWatermark.textContent = currentViewerEmail;
+  // Calculate available positions inside the video player.
+
+  const maxX = Math.max(
+    0,
+    player.clientWidth - emailWatermark.offsetWidth - 12
+  );
+
+  const maxY = Math.max(
+    0,
+    player.clientHeight - emailWatermark.offsetHeight - 12
+  );
+
+  // Select a new random position.
+
+  const randomX = 6 + Math.floor(Math.random() * (maxX + 1));
+  const randomY = 6 + Math.floor(Math.random() * (maxY + 1));
 
   emailWatermark.style.left = randomX + "px";
   emailWatermark.style.top = randomY + "px";
 
+  // Make the watermark visible.
+
   emailWatermark.style.opacity = "1";
 
-  // Visible for approximately 2 seconds.
-  setTimeout(function() {
+  // Keep it visible for 2 seconds, then hide it.
+
+  watermarkHideTimer = setTimeout(function() {
 
     emailWatermark.style.opacity = "0";
 
-    // Wait a random 2–5 seconds before appearing again.
-    const nextDelay = 2000 + Math.floor(Math.random() * 3000);
+    watermarkHideTimer = null;
 
-    watermarkTimer = setTimeout(
-      showRandomEmailWatermark,
-      nextDelay
-    );
+    // Wait a random interval between 2 and 5 seconds.
+
+    const nextDelay =
+      2000 + Math.floor(Math.random() * 3000);
+
+    watermarkTimer = setTimeout(function() {
+
+      watermarkTimer = null;
+
+      showRandomEmailWatermark();
+
+    }, nextDelay);
 
   }, 2000);
-}
-  }
 }
 
 
@@ -1143,6 +1212,8 @@ async function loadPlayback(viewerSession) {
   if (playbackInProgress) return;
 
   playbackInProgress = true;
+
+  stopRandomEmailWatermark();
 
   hideVerification();
 
@@ -1179,6 +1250,8 @@ async function loadPlayback(viewerSession) {
 
     if (!response.ok || result.success !== true) {
 
+      stopRandomEmailWatermark();
+
       playerStatus.textContent =
         "Your screening access could not be verified.";
 
@@ -1192,6 +1265,7 @@ async function loadPlayback(viewerSession) {
     }
 
     // Update the email if the playback response provides it.
+
     if (
       typeof result.viewer_email === "string" &&
       result.viewer_email.trim()
@@ -1206,23 +1280,26 @@ async function loadPlayback(viewerSession) {
       currentViewerName = result.viewer_name.trim();
     }
 
+    // Set the viewer name and email before starting the watermark.
+
     setViewerName(currentViewerName);
-
-
-showRandomEmailWatermark();
-
-// Load the restricted Google Drive test video.
-videoPlayer.src = TEST_VIDEO_URL;
-    playerStatus.textContent =
-      "Your test video is loading. Please sign in to Google using the account registered for this screening.";
 
     // Load the restricted Google Drive test video.
 
     videoPlayer.src = TEST_VIDEO_URL;
 
+    playerStatus.textContent =
+      "Your test video is loading. Please sign in to Google using the account registered for this screening.";
+
+    // Start the random watermark after the email is available.
+
+    showRandomEmailWatermark();
+
   } catch (error) {
 
     console.error("Test video loading error:", error);
+
+    stopRandomEmailWatermark();
 
     playerStatus.textContent =
       "Unable to load your test screening.";
@@ -1269,7 +1346,7 @@ async function checkAcceptanceAndContinue(viewerSession) {
       return;
     }
 
-    // IMPORTANT: Set the email BEFORE updating the watermark.
+    // Set the email BEFORE updating the watermark.
 
     currentViewerName = result.viewer_name || "";
     currentViewerEmail = result.viewer_email || "";
@@ -1277,6 +1354,8 @@ async function checkAcceptanceAndContinue(viewerSession) {
     setViewerName(currentViewerName);
 
     if (result.status === "completed") {
+
+      stopRandomEmailWatermark();
 
       hideVerification();
 
@@ -1297,6 +1376,8 @@ async function checkAcceptanceAndContinue(viewerSession) {
     }
 
     if (result.status === "expired") {
+
+      stopRandomEmailWatermark();
 
       message.textContent =
         "This invitation is no longer active.";
