@@ -1088,6 +1088,48 @@ function setViewerName(name) {
   if (emailWatermark && currentViewerEmail) {
     emailWatermark.textContent =
       currentViewerEmail.trim();
+     // ==========================================
+// RANDOM EMAIL WATERMARK
+// ==========================================
+
+let watermarkTimer = null;
+
+function showRandomEmailWatermark() {
+
+  if (!emailWatermark || !currentViewerEmail) return;
+
+  const player = document.querySelector(".player-container");
+
+  if (!player || player.style.display === "none") return;
+
+  const maxX = Math.max(0, player.clientWidth - emailWatermark.offsetWidth);
+  const maxY = Math.max(0, player.clientHeight - emailWatermark.offsetHeight);
+
+  const randomX = Math.floor(Math.random() * (maxX + 1));
+  const randomY = Math.floor(Math.random() * (maxY + 1));
+
+  emailWatermark.textContent = currentViewerEmail;
+
+  emailWatermark.style.left = randomX + "px";
+  emailWatermark.style.top = randomY + "px";
+
+  emailWatermark.style.opacity = "1";
+
+  // Visible for approximately 2 seconds.
+  setTimeout(function() {
+
+    emailWatermark.style.opacity = "0";
+
+    // Wait a random 2–5 seconds before appearing again.
+    const nextDelay = 2000 + Math.floor(Math.random() * 3000);
+
+    watermarkTimer = setTimeout(
+      showRandomEmailWatermark,
+      nextDelay
+    );
+
+  }, 2000);
+}
   }
 }
 
