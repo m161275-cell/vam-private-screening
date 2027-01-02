@@ -138,24 +138,24 @@ button:disabled {
 #emailWatermark {
   position: absolute;
   z-index: 5;
-  top: 20%;
-  left: 5%;
-  color: rgba(255,255,255,.65);
+  top: 0;
+  left: 0;
+  color: rgba(255,255,255,.70);
   font-size: clamp(11px, 2vw, 17px);
   font-weight: bold;
   text-shadow: 1px 1px 3px #000;
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
-  animation: watermarkMove 18s linear infinite alternate;
+  padding: 5px 8px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease;
 }
 
-@keyframes watermarkMove {
-  0%   { top: 15%; left: 5%; }
-  25%  { top: 75%; left: 45%; }
-  50%  { top: 20%; left: 65%; }
-  75%  { top: 70%; left: 10%; }
-  100% { top: 40%; left: 55%; }
+#emailWatermark.watermark-visible {
+  opacity: 1;
+  visibility: visible;
 }
 
 #reviewSection {
@@ -640,7 +640,97 @@ let playbackInProgress = false;
 let selectedRating = 0;
 let completionConfirmed = false;
 let reviewSubmissionInProgress = false;
+// RANDOM APPEARING AND DISAPPEARING EMAIL WATERMARK
 
+let watermarkTimer = null;
+let watermarkRunning = false;
+
+function hideEmailWatermark() {
+  emailWatermark.classList.remove("watermark-visible");
+}
+
+function stopEmailWatermark() {
+  watermarkRunning = false;
+
+  if (watermarkTimer) {
+    clearTimeout(watermarkTimer);
+    watermarkTimer = null;
+  }
+
+  hideEmailWatermark();
+}
+
+function showEmailWatermarkAtRandomPosition() {
+  if (!watermarkRunning) return;
+
+  const playerContainer =
+    document.querySelector(".player-container");
+
+  if (!playerContainer) return;
+
+  const containerWidth = playerContainer.clientWidth;
+  const containerHeight = playerContainer.clientHeight;
+
+  const watermarkWidth = emailWatermark.offsetWidth;
+  const watermarkHeight = emailWatermark.offsetHeight;
+
+  const maxLeft = Math.max(
+    5,
+    containerWidth - watermarkWidth - 10
+  );
+
+  const maxTop = Math.max(
+    5,
+    containerHeight - watermarkHeight - 10
+  );
+
+  const randomLeft =
+    5 + Math.random() * Math.max(0, maxLeft - 5);
+
+  const randomTop =
+    5 + Math.random() * Math.max(0, maxTop - 5);
+
+  emailWatermark.style.left = randomLeft + "px";
+  emailWatermark.style.top = randomTop + "px";
+
+  emailWatermark.classList.add("watermark-visible");
+
+  // Visible for a random period: 3–6 seconds
+  const visibleDuration =
+    3000 + Math.random() * 3000;
+
+  watermarkTimer = setTimeout(function() {
+
+    if (!watermarkRunning) return;
+
+    hideEmailWatermark();
+
+    // Disappears for a random period: 4–10 seconds
+    const hiddenDuration =
+      4000 + Math.random() * 6000;
+
+    watermarkTimer = setTimeout(function() {
+      showEmailWatermarkAtRandomPosition();
+    }, hiddenDuration);
+
+  }, visibleDuration);
+}
+
+function startEmailWatermark() {
+  stopEmailWatermark();
+
+  if (!currentViewerEmail) return;
+
+  emailWatermark.textContent =
+    currentViewerEmail.toUpperCase();
+
+  watermarkRunning = true;
+
+  // Initial delay before the first appearance
+  watermarkTimer = setTimeout(function() {
+    showEmailWatermarkAtRandomPosition();
+  }, 1500);
+}
 
 // DECLARATION TRANSLATIONS
 
@@ -846,7 +936,7 @@ function showDeclaration(viewerSession, viewerName, viewerEmail) {
   reviewSection.style.display = "none";
 
   drivePlayer.src = "about:blank";
-
+stopEmailWatermark();
   renderDeclaration(selectedLanguage);
   termsModal.classList.add("visible");
   acceptTermsButton.disabled = false;
@@ -987,9 +1077,11 @@ async function loadPlayback(viewerSession) {
     setViewerName(currentViewerName);
 
     emailWatermark.textContent =
-      currentViewerEmail.toUpperCase();
+  currentViewerEmail.toUpperCase();
 
-    drivePlayer.src = GOOGLE_DRIVE_PREVIEW_URL;
+drivePlayer.src = GOOGLE_DRIVE_PREVIEW_URL;
+
+startEmailWatermark();
 
     playerStatus.textContent =
       "Your private screening is ready. Enjoy watching!";
@@ -1014,7 +1106,7 @@ function showCompletedScreen() {
   completionConfirmed = true;
 
   drivePlayer.src = "about:blank";
-
+stopEmailWatermark();
   document.querySelector(".player-container").style.display = "none";
 
   playerStatus.textContent =
