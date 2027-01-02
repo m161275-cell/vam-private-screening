@@ -26,6 +26,28 @@
   border-radius: 50%;
   overflow: hidden;
   pointer-events: auto;
+  #emailWatermark {
+  position: absolute;
+  z-index: 21;
+  top: 45%;
+  left: -60%;
+  width: 220px;
+  padding: 8px;
+  color: rgba(255,255,255,0.75);
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 1px 1px 3px #000;
+  pointer-events: none;
+  transform: rotate(-20deg);
+  animation: watermarkMove 18s linear infinite;
+}
+
+@keyframes watermarkMove {
+  0% { left: -60%; }
+  100% { left: 110%; }
+}
 }
 
 #driveLogoCover img {
@@ -447,14 +469,24 @@ button:disabled {
       unlock the film review facility.
     </p>
 
-    <div class="player-container">
-      <iframe
-        id="videoPlayer"
-        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-        allowfullscreen
-        title="Visual Art Movies Private Screening"
-      ></iframe>
-    </div>
+  <div class="player-container">
+
+  <iframe
+    id="videoPlayer"
+    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    allowfullscreen
+    title="Visual Art Movies Private Screening"
+  ></iframe>
+
+  <!-- VAM logo covering the Drive top-right control -->
+  <div id="driveLogoCover">
+    <img src="vam-logo.png" alt="Visual Art Movies">
+  </div>
+
+  <!-- Registered viewer email watermark -->
+  <div id="emailWatermark"></div>
+
+</div>
 
     <button id="completionRetryButton" type="button" style="display:none">
       Retry Completion Confirmation
@@ -642,6 +674,7 @@ const message = document.getElementById("message");
 const playerSection = document.getElementById("playerSection");
 const playerStatus = document.getElementById("playerStatus");
 const videoPlayer = document.getElementById("videoPlayer");
+  const emailWatermark = document.getElementById("emailWatermark");
 const reviewSection = document.getElementById("reviewSection");
 const reviewForm = document.getElementById("reviewForm");
 const reviewerNameInput = document.getElementById("reviewerName");
@@ -1033,13 +1066,17 @@ function setViewerName(name) {
     ? name.trim()
     : "";
 
-  if (!cleanName) return;
+  if (cleanName) {
+    welcomeName.textContent = cleanName;
+    welcomeBanner.style.display = "block";
 
-  welcomeName.textContent = cleanName;
-  welcomeBanner.style.display = "block";
+    if (!reviewerNameInput.value.trim()) {
+      reviewerNameInput.value = cleanName;
+    }
+  }
 
-  if (!reviewerNameInput.value.trim()) {
-    reviewerNameInput.value = cleanName;
+  if (emailWatermark && currentViewerEmail) {
+    emailWatermark.textContent = currentViewerEmail;
   }
 }
 
