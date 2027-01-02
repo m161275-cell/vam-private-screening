@@ -7,6 +7,33 @@
 <title>Visual Art Movies - Private Screening</title>
 
 <style>
+  .player-container <div id="driveLogoCover">
+  <img src="vam-logo.png" alt="Visual Art Movies">
+</div> {
+  position: relative;
+}
+
+#driveLogoCover {
+  position: absolute;
+  z-index: 20;
+  top: 5px;
+  right: 5px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+#driveLogoCover img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
 * { box-sizing: border-box; }
 
 body {
